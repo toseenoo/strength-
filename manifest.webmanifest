@@ -1,0 +1,16 @@
+{
+  "name": "Marathon strength, in motion",
+  "short_name": "Strength",
+  "description": "32 strength drills for marathon training, animated by a 3D figure, with a routine builder and a spoken coach.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0E1B2E",
+  "theme_color": "#0E1B2E",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
