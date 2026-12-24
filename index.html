@@ -188,18 +188,40 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 @media (max-width:520px){.mu-host{width:144px;height:81px}.pl-music{gap:10px;margin:8px 12px 0;padding:8px}.mu-ctl .group button{padding:7px 10px}}
 .pl-sheet{margin:10px 20px 0;padding:14px 16px;border-radius:12px;background:var(--panel);font-size:15px}
 .pl-sheet h4{margin:0 0 6px;font:800 22px/1 var(--display)}.pl-sheet p{margin:0 0 8px}.pl-sheet ul{margin:0 0 12px;padding-left:20px}.pl-sheet li{margin:4px 0}
-/* full screen / immersive: the session fills the viewport, the figure takes the space */
-dialog#player[open].immersive,dialog#player:fullscreen{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;display:flex;flex-direction:column;background:var(--bg)}
-#player.immersive .pl-top,#player:fullscreen .pl-top{padding-top:max(12px,env(safe-area-inset-top,0px))}
-#player.immersive #pl-stage,#player:fullscreen #pl-stage{flex:1;min-height:240px;border-radius:0}
-#player.immersive #pl-stage .cv,#player:fullscreen #pl-stage .cv{height:100%}
-#player.immersive #pl-big,#player:fullscreen #pl-big{font-size:clamp(64px,12vw,150px)}
-#player.immersive .pl-cap,#player:fullscreen .pl-cap{font-size:clamp(17px,2.2vw,25px);min-height:2.6em;max-width:none}
-#player.immersive .pl-ctl,#player:fullscreen .pl-ctl{padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
-#player.immersive .pl-music,#player:fullscreen .pl-music{margin-top:6px}
+/* the player scrolls when its content is taller than the screen (phone with music and the TV card) */
+dialog#player{overflow:auto;overscroll-behavior:contain}
+/* the TV card floats over the session instead of pushing the controls off the screen */
+.pl-veil{position:fixed;inset:0;z-index:7;background:rgba(8,16,28,.5)}
+.pl-veil[hidden]{display:none}
+.pl-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(540px,calc(100vw - 28px));max-height:min(82vh,82dvh);box-sizing:border-box;overflow:auto;margin:0;box-shadow:0 18px 50px rgba(0,0,0,.3);border:1px solid var(--rule)}
+.pl-sheet[hidden]{display:none}
+/* full screen: the figure alone. A slim readout sits in the top corners, the controls appear on a tap */
+dialog#player[open].immersive,dialog#player:fullscreen{position:fixed;inset:0;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;display:block;overflow:hidden;background:var(--bg)}
+#player.immersive #pl-stage,#player:fullscreen #pl-stage{position:absolute;inset:0;border-radius:0;min-height:0;height:auto}
+#player.immersive #pl-stage .cv,#player:fullscreen #pl-stage .cv{width:100%;height:100%;aspect-ratio:auto}
+#player.immersive .pl-top,#player:fullscreen .pl-top,#player.immersive .pl-read,#player:fullscreen .pl-read{position:absolute;top:max(10px,env(safe-area-inset-top,0px));z-index:3;margin:0;padding:8px 12px;border-radius:12px;background:var(--panel);background:color-mix(in srgb,var(--panel) 74%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
+#player.immersive .pl-top,#player:fullscreen .pl-top{left:max(12px,env(safe-area-inset-left,0px));max-width:min(54vw,520px);gap:0}
+#player.immersive .pl-top small,#player:fullscreen .pl-top small{font-size:12.5px}
+#player.immersive .pl-top h3,#player:fullscreen .pl-top h3{font-size:clamp(18px,2.8vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player.immersive #pl-end,#player:fullscreen #pl-end{display:none}
+#player.immersive .pl-read,#player:fullscreen .pl-read{right:max(12px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto;justify-items:end;gap:1px;text-align:right;max-width:min(40vw,360px)}
+#player.immersive #pl-big,#player:fullscreen #pl-big{font-size:clamp(34px,6vw,64px);line-height:.9;min-width:0}
+#player.immersive #pl-big:empty,#player:fullscreen #pl-big:empty{display:none}
+#player.immersive #pl-unit,#player:fullscreen #pl-unit{font-size:13px}
+#player.immersive #pl-unit b,#player:fullscreen #pl-unit b{font-size:14.5px}
+#player.immersive #pl-clock,#player:fullscreen #pl-clock{font-size:12.5px}
+#player.immersive #pl-clock b,#player:fullscreen #pl-clock b{display:inline;font-size:17px;margin-right:6px}
+#player.immersive .pl-line,#player:fullscreen .pl-line{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0;z-index:3}
+#player.immersive .pl-cap,#player:fullscreen .pl-cap{display:none}
+#player.immersive.paused .pl-cap,#player:fullscreen.paused .pl-cap{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;margin:0;padding:10px 18px;min-height:0;max-width:none;border-radius:999px;background:var(--panel);background:color-mix(in srgb,var(--panel) 82%,transparent);font:700 18px/1.2 var(--display);pointer-events:none}
+#player.immersive .pl-music,#player:fullscreen .pl-music{position:absolute;left:-300vw;top:0;width:240px;margin:0;opacity:0;pointer-events:none}
+#player.immersive .pl-ctl,#player:fullscreen .pl-ctl{position:absolute;left:0;right:0;bottom:4px;z-index:4;margin:0;padding:34px max(14px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:linear-gradient(to top,var(--bg) 62%,transparent);opacity:0;pointer-events:none;transition:opacity .22s}
+#player.immersive.show-ctl .pl-ctl,#player:fullscreen.show-ctl .pl-ctl{opacity:1;pointer-events:auto}
+.im-hint{display:none;width:100%;font-size:12.5px;color:var(--ink-3)}
+#player.immersive .im-hint,#player:fullscreen .im-hint{display:block}
 @media (orientation:landscape) and (max-height:560px){
-  #player.immersive .pl-music,#player:fullscreen .pl-music{display:none}
-  #player.immersive .pl-cap,#player:fullscreen .pl-cap{min-height:0}
+  #player.immersive .pl-ctl,#player:fullscreen .pl-ctl{padding-top:22px}
+  #player.immersive .pl-ctl button,#player:fullscreen .pl-ctl button{padding:7px 12px}
 }
 .rt-sum{margin:0;font-size:17px}
 .rt-sum b{font:800 30px/1 var(--display);margin-right:4px}
@@ -250,46 +272,94 @@ dialog#player{width:min(1180px,96vw)}
   .bar .wrap::-webkit-scrollbar{display:none}
   .fx-foot .group{margin-left:0}
 }
+
+/* ---- app shell: tabs (top on wide screens, bottom on phones), views, home cards, sticky start ---- */
+:root{--tabh:58px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;justify-content:center;height:54px;box-sizing:border-box;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.tabs button{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:999px;padding:8px 16px;font:700 15px/1 var(--body);color:var(--ink-2);cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current]{background:var(--ink);color:var(--bg)}
+.view[hidden]{display:none}
+.hero{grid-template-columns:minmax(0,1fr);padding-block:clamp(22px,4vw,52px) 6px}
+.hero h1{font-size:clamp(46px,7.4vw,104px)}
+.hero p{max-width:60ch}
+.home{padding-block:10px 26px}
+.home > p{margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--rule)}
+.card small{color:var(--ink-3);font-size:13px}
+.card h3{margin:0;font:800 clamp(24px,3vw,30px)/1 var(--display)}
+.card .list{margin:4px 0 0;font-size:14px;color:var(--ink-2);line-height:1.45}
+.card .meta{font-size:13.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.card .act{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.card .act .go{flex:1;padding:11px 16px}
+.cards .empty{margin:0;color:var(--ink-3);font-size:15px;grid-column:1/-1}
+#home-install{margin-top:16px}
+.jump{display:none}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.view .ideas{border-top:0;padding-top:0}
+#v-more .foot{padding-top:0}
+#rt-start{display:none}
+.startbar{position:sticky;bottom:0;z-index:15;display:flex;gap:14px;align-items:center;margin-top:8px;padding:12px max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px));background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--rule)}
+.startbar span{flex:1;min-width:0;font-size:14px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.startbar .go{white-space:nowrap}
+@media(min-width:761px){.bar{top:54px}}
+@media(max-width:760px){
+  main{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 8px)}
+  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;height:calc(var(--tabh) + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:1px solid var(--rule);padding:5px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));justify-content:space-around;gap:0;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+  .tabs button{flex:1;flex-direction:column;gap:3px;padding:5px 4px 4px;font-size:11.5px;border-radius:12px}
+  .tabs button svg{width:24px;height:24px}
+  .tabs button[aria-current]{background:transparent;color:var(--ink)}
+  .tabs button[aria-current] svg{stroke-width:2.4}
+  .startbar{bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px))}
+  .hero{padding-top:18px}
+  .hero h1{font-size:44px}
+  .hero p{font-size:16px}
+  dialog#player,dialog#focus{padding-top:env(safe-area-inset-top,0px)}
+}
 </style>
 </head>
 <body>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke="none"/></svg><span>Workouts</span></button>
+  <button type="button" data-tab="drills"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg><span>Drills</span></button>
+  <button type="button" data-tab="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg><span>Builder</span></button>
+  <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/></svg><span>More</span></button>
+</nav>
 
+<main>
+<div class="view" id="v-home">
 <header class="hero wrap">
   <div>
     <h1>Marathon strength, in motion</h1>
-    <p>Cary's winter 2026 to 2027 strength program for marathon training: 32 drills in four sets across two eight-week blocks. Every figure is a 3D model looping at training tempo.</p>
-    <p>Drag a figure with your mouse or finger to turn it. Load a set into the routine builder and the coach talks you through both rounds.</p>
+    <p>Cary's winter 2026 to 2027 program for marathon training: 32 drills in four sets across two eight-week blocks, every one a 3D figure at training tempo, with a coach talking you through the session.</p>
   </div>
-  <figure id="key">
-    <figcaption class="keyrow">
-      <span><i class="sw glow"></i>Red glow marks the muscles a drill is for. Brighter means work harder</span>
-      <span><i class="sw work"></i>Work, breathe out</span>
-      <span><i class="sw hold"></i>Squeeze or hold</span>
-      <span><i class="sw return"></i>Lower with control</span>
-      <span><i class="sw rest"></i>Rest</span>
-    </figcaption>
-  </figure>
+  
 </header>
-
-<main>
-  <section class="ideas wrap" aria-label="Three things to know first">
-    <div>
-      <h2>Two sets a week, each done twice</h2>
-      <p>Monday is set 1, Wednesday is set 2. Run the eight drills in order, then run them again. Strength drills are 10 to 15 reps, core drills 25 to 50, and anything one-sided is done on both sides.</p>
-    </div>
-    <div>
-      <h2>One leg at a time, because running is</h2>
-      <p>Most of the program stands on one leg, steps sideways, or holds the pelvis level while a leg moves. That is the strength a stride needs: the hip that keeps the knee tracking, the calf that returns energy, the trunk that does not twist.</p>
-    </div>
-    <div>
-      <h2>Weeks 9 to 16 raise the bar</h2>
-      <p>The second block repeats the structure with more load and more range: hip airplanes, gorilla rows, skater squats and long-lever core work. Move into it when block one feels controlled, not when the calendar says so.</p>
-    </div>
+  <section class="wrap sec home" aria-labelledby="h-start">
+    <h2 id="h-start">Start a workout</h2>
+    <p>Each printed set, run twice, with the coach talking you through. Start uses the rounds, rests, voice and music set in the builder; Edit opens it there first.</p>
+    <div class="cards" id="home-sets"></div>
   </section>
+  <section class="wrap sec home" aria-labelledby="h-saved">
+    <h2 id="h-saved">Saved routines</h2>
+    <div class="cards" id="home-saved"></div>
+    <p class="rt-note" id="home-install" hidden><a href="#install">Put this on your Home Screen</a> to open it like an app, full screen and offline.</p>
+  </section>
+</div>
 
-  <div class="wrap head">
+<div class="view" id="v-drills" hidden>
+<div class="wrap head">
     <h2>The drills</h2>
-    <p>Drag sideways on a figure to rotate it, then up or down to tilt. Pinch, or hold Ctrl and scroll, to zoom. Double-click resets the view, and Expand opens a large viewer. The strip under each figure is its rep timing. The drills appear in the order printed on the sheet.</p>
+    <p>Drag sideways on a figure to turn it, up or down to tilt, pinch to zoom; double-tap resets the view. Expand opens the big viewer. The strip under each figure is its rep timing.</p>
+    <div class="sets" role="group" aria-label="Show one set">
+      <button type="button" data-set="ALL" aria-pressed="true">All sets</button>
+      <button type="button" data-set="b1m" aria-pressed="false">1 to 8 Mon</button>
+      <button type="button" data-set="b1w" aria-pressed="false">1 to 8 Wed</button>
+      <button type="button" data-set="b2m" aria-pressed="false">9 to 16 Mon</button>
+      <button type="button" data-set="b2w" aria-pressed="false">9 to 16 Wed</button>
+    </div>
     <ul class="jump" id="jump" aria-label="Jump to a set"></ul>
   </div>
 
@@ -313,12 +383,23 @@ dialog#player{width:min(1180px,96vw)}
       <button type="button" data-level="INT" aria-pressed="false">Intermediate</button>
       <button type="button" data-level="ADV" aria-pressed="false">Advanced</button>
     </div>
-    <span id="count" class="count" aria-live="polite">Showing all 20 drills</span>
+    <span id="count" class="count" aria-live="polite">Showing all 32 drills</span>
   </div></div>
 
   <div class="wrap" id="groups"><noscript>The figures need JavaScript to move.</noscript></div>
+  <div class="wrap"><figure id="key">
+    <figcaption class="keyrow">
+      <span><i class="sw glow"></i>Red glow marks the muscles a drill is for. Brighter means work harder</span>
+      <span><i class="sw work"></i>Work, breathe out</span>
+      <span><i class="sw hold"></i>Squeeze or hold</span>
+      <span><i class="sw return"></i>Lower with control</span>
+      <span><i class="sw rest"></i>Rest</span>
+    </figcaption>
+  </figure></div>
+</div>
 
-  <section class="wrap sec" id="routine" style="padding-top:56px;scroll-margin-top:70px">
+<div class="view" id="v-build" hidden>
+<section class="wrap sec" id="routine">
     <h2>Build a session</h2>
     <p>Load one of the four printed sets, or pick drills yourself with Add to routine. Set the reps and rests, choose how many rounds, then play the whole session as one continuous animation with a spoken coach. Save the routines you like, add a playlist, and take the session full screen or on to a TV.</p>
     <div class="rt">
@@ -390,8 +471,26 @@ dialog#player{width:min(1180px,96vw)}
       </aside>
     </div>
   </section>
+  <div class="startbar" id="startbar"><span id="startbar-sum"></span><button type="button" class="go" id="rt-start2">Start routine</button></div>
+</div>
 
-  <section class="wrap sec">
+<div class="view" id="v-more" hidden>
+  <div class="wrap head"><h2>How the program works</h2></div>
+<section class="ideas wrap" aria-label="Three things to know first">
+    <div>
+      <h2>Two sets a week, each done twice</h2>
+      <p>Monday is set 1, Wednesday is set 2. Run the eight drills in order, then run them again. Strength drills are 10 to 15 reps, core drills 25 to 50, and anything one-sided is done on both sides.</p>
+    </div>
+    <div>
+      <h2>One leg at a time, because running is</h2>
+      <p>Most of the program stands on one leg, steps sideways, or holds the pelvis level while a leg moves. That is the strength a stride needs: the hip that keeps the knee tracking, the calf that returns energy, the trunk that does not twist.</p>
+    </div>
+    <div>
+      <h2>Weeks 9 to 16 raise the bar</h2>
+      <p>The second block repeats the structure with more load and more range: hip airplanes, gorilla rows, skater squats and long-lever core work. Move into it when block one feels controlled, not when the calendar says so.</p>
+    </div>
+  </section>
+<section class="wrap sec">
     <h2>The program, as printed</h2>
     <p>Two sets of each exercise, which means each set is run through twice. Numbers match the drills above. The parenthetical type and rep range are from the sheet; the last line of weeks 9 to 16 is the handwritten addition.</p>
     <div class="scroll">
@@ -439,8 +538,7 @@ dialog#player{width:min(1180px,96vw)}
       <li>Put the sessions on easy-run days or after a run, never the day before a long run or a workout.</li>
     </ol>
   </section>
-
-  <section class="wrap sec">
+<section class="wrap sec">
     <h2>Before you start</h2>
     <ul class="notes">
       <li>Single-leg drills end when the knee starts to cave or the hip drops, not when the count says so. Hold on to something for balance before you compromise the form.</li>
@@ -449,8 +547,6 @@ dialog#player{width:min(1180px,96vw)}
       <li>With a current injury, or a history of knee, hip or back problems, check the loaded single-leg and jumping drills with a physio first.</li>
     </ul>
   </section>
-</main>
-
 <footer class="wrap foot">
   <div class="install" id="install" hidden>
     <h3>Put it on your Home Screen</h3>
@@ -460,6 +556,9 @@ dialog#player{width:min(1180px,96vw)}
   <p>The red glow is a coaching cue for which muscles a drill is for, not a muscle-activation measurement. Poses are generated from joint angles, so treat fine details such as hand and foot placement as approximate. One-sided drills are shown on one side; the second side is mirrored. Drill names follow the printed sheet; a few, such as the squat to handstand clap and the plank with toe reaches, were interpreted from the name alone.</p>
   <p>Human model: Microsoft Rocketbox avatar library, copyright Microsoft Corporation, used under the MIT License.</p>
 </footer>
+</div>
+</main>
+
 
 <dialog id="focus" aria-labelledby="fx-name">
   <div class="fx-head"><h3 id="fx-name"></h3><button type="button" id="fx-close">Close</button></div>
@@ -490,6 +589,7 @@ dialog#player{width:min(1180px,96vw)}
     <div class="mu-host" id="yt-host"></div>
     <div class="mu-ctl"><span id="mu-title"></span><div class="group"><button type="button" id="mu-toggle">Pause music</button><button type="button" id="mu-next">Next track</button></div></div>
   </div>
+  <div class="pl-veil" id="pl-veil" hidden></div>
   <div class="pl-sheet" id="pl-tv" hidden>
     <h4>On a TV</h4>
     <p>A web page cannot start AirPlay or casting by itself, so mirror the whole screen, then go full screen here. The coach's voice and the music travel with it.</p>
@@ -509,6 +609,7 @@ dialog#player{width:min(1180px,96vw)}
     <button type="button" id="pl-voice" aria-pressed="true">Voice</button>
     <button type="button" id="pl-full" aria-pressed="false">Full screen</button>
     <button type="button" id="pl-tvbtn" aria-expanded="false">TV</button>
+    <small class="im-hint">Tap the figure to show or hide these. Rotate the phone for landscape.</small>
     <div class="group" role="group" aria-label="Camera angle">
       <button type="button" data-pview="home">Angled</button>
       <button type="button" data-pview="side">Side</button>
@@ -1503,9 +1604,9 @@ function startRoutine(){
   if(VO.beeps)beep(1,10,.0002);                      /* unlocks audio inside the click */
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{wl=l;}).catch(()=>{});}catch(e){}
   voSync();enter(0);plLast=0;requestAnimationFrame(plLoop);
-  musicStart();
+  pdlg.classList.remove("paused");musicStart();
 }
-function setPaused(p){if(!PL.running)return;PL.paused=p;musicPause(p);ui.pause.textContent=p?"Resume":"Pause";if(p){hush();cap("Paused.");}else cap("");}
+function setPaused(p){if(!PL.running)return;PL.paused=p;musicPause(p);pdlg.classList.toggle("paused",p);ui.pause.textContent=p?"Resume":"Pause";if(p){hush();cap("Paused.");}else cap("");}
 function plJump(dir){
   if(!PL.blocks.length)return;hush();
   let i=PL.i;
@@ -1621,9 +1722,16 @@ muNext.addEventListener("click",()=>{if(yt&&ytReady)try{yt.nextVideo();}catch(e)
 pdlg.addEventListener("close",()=>{ytWanted=false;if(yt&&ytReady)try{yt.pauseVideo();}catch(e){}});
 muSync();
 
-/* --- full screen: the real thing where the browser allows it, otherwise the session fills the viewport --- */
+/* --- full screen: the figure alone. The real Fullscreen API where the browser allows it, otherwise the session fills the viewport --- */
 const plFull=$("#pl-full"),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
-function setImmersive(on){pdlg.classList.toggle("immersive",on);plFull.textContent=on?"Exit full screen":"Full screen";plFull.setAttribute("aria-pressed",String(on));setTimeout(()=>{try{dirtyAll();}catch(e){}},60);}
+let ctlT=0;
+function showCtl(ms){pdlg.classList.add("show-ctl");clearTimeout(ctlT);ctlT=setTimeout(()=>pdlg.classList.remove("show-ctl"),ms||4000);}
+function hideCtl(){pdlg.classList.remove("show-ctl");clearTimeout(ctlT);}
+function setImmersive(on){
+  pdlg.classList.toggle("immersive",on);plFull.textContent=on?"Exit full screen":"Full screen";plFull.setAttribute("aria-pressed",String(on));
+  if(on)showCtl(3500);else hideCtl();
+  [60,400].forEach(t=>setTimeout(()=>{try{dirtyAll();}catch(e){}},t));
+}
 function leaveFullscreen(){try{const ex=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&ex)ex.call(document);}catch(e){}setImmersive(false);}
 plFull.addEventListener("click",()=>{
   if(fsEl()||pdlg.classList.contains("immersive")){leaveFullscreen();return;}
@@ -1634,12 +1742,26 @@ plFull.addEventListener("click",()=>{
 ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&pdlg.classList.contains("immersive")&&!pdlg.dataset.soft)setImmersive(false);else if(fsEl())setImmersive(true);}));
 pdlg.addEventListener("close",leaveFullscreen);
 pdlg.addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="f"||e.key==="F")plFull.click();});
+/* a tap on the figure shows the controls for a few seconds; a drag still turns the figure; a mouse brings them up on movement */
+let tapX=0,tapY=0,tapT=0;
+pdlg.addEventListener("pointerdown",e=>{tapX=e.clientX;tapY=e.clientY;tapT=performance.now();},true);
+pdlg.addEventListener("pointerup",e=>{
+  if(!pdlg.classList.contains("immersive"))return;
+  if(e.target.closest(".pl-ctl,.pl-sheet,.pl-veil")){if(pdlg.classList.contains("show-ctl"))showCtl();return;}
+  if(performance.now()-tapT<450&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<12){if(pdlg.classList.contains("show-ctl"))hideCtl();else showCtl();}
+},true);
+if(window.matchMedia&&matchMedia("(hover:hover)").matches)pdlg.addEventListener("mousemove",()=>{if(pdlg.classList.contains("immersive"))showCtl();});
+window.addEventListener("orientationchange",()=>{[80,400].forEach(t=>setTimeout(()=>{try{dirtyAll();}catch(e){}},t));});
 
-/* --- TV: a page cannot start AirPlay or Cast itself, so this explains the two taps that do, then goes full screen --- */
-const tvSheet=$("#pl-tv"),tvBtn=$("#pl-tvbtn");
-tvBtn.addEventListener("click",()=>{tvSheet.hidden=!tvSheet.hidden;tvBtn.setAttribute("aria-expanded",String(!tvSheet.hidden));});
-$("#tv-close").addEventListener("click",()=>{tvSheet.hidden=true;tvBtn.setAttribute("aria-expanded","false");});
-$("#tv-full").addEventListener("click",()=>{tvSheet.hidden=true;tvBtn.setAttribute("aria-expanded","false");if(!fsEl()&&!pdlg.classList.contains("immersive"))plFull.click();});
+/* --- TV: a page cannot start AirPlay or Cast itself, so this card explains the two taps that do, then goes full screen --- */
+const tvSheet=$("#pl-tv"),tvBtn=$("#pl-tvbtn"),tvVeil=$("#pl-veil");
+function tvShow(on){tvSheet.hidden=!on;tvVeil.hidden=!on;tvBtn.setAttribute("aria-expanded",String(on));if(on){tvSheet.scrollTop=0;try{$("#tv-close").focus({preventScroll:true});}catch(e){}}}
+tvBtn.addEventListener("click",()=>tvShow(tvSheet.hidden));
+$("#tv-close").addEventListener("click",()=>tvShow(false));
+tvVeil.addEventListener("click",()=>tvShow(false));
+pdlg.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tvSheet.hidden){e.preventDefault();e.stopPropagation();tvShow(false);}},true);
+pdlg.addEventListener("close",()=>tvShow(false));
+$("#tv-full").addEventListener("click",()=>{tvShow(false);if(!fsEl()&&!pdlg.classList.contains("immersive"))plFull.click();});
 
 /* --- installable app: an install note when the page runs on its own, an offline cache when it is served over https --- */
 {
@@ -1656,6 +1778,66 @@ $("#tv-full").addEventListener("click",()=>{tvSheet.hidden=true;tvBtn.setAttribu
   if("serviceWorker" in navigator&&!FRAMED&&!onClaude&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 
+
+/* --- app shell: four views behind a tab bar; the home view starts a printed set or a saved routine in one tap --- */
+const TABS=$("#tabs"),PANES={home:$("#v-home"),drills:$("#v-drills"),build:$("#v-build"),more:$("#v-more")};
+function showTab(k,opts){
+  if(!PANES[k])k="home";
+  Object.keys(PANES).forEach(n=>{PANES[n].hidden=n!==k;});
+  TABS.querySelectorAll("button").forEach(b=>{if(b.dataset.tab===k)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  if(!(opts&&opts.keepScroll))window.scrollTo(0,0);
+  setTimeout(()=>{try{dirtyAll();}catch(e){}},30);
+}
+TABS.addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;if(b.hasAttribute("aria-current"))window.scrollTo({top:0,behavior:"smooth"});else showTab(b.dataset.tab);});
+document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);
+  if(id==="routine"){e.preventDefault();showTab("build");}
+  else if(id.startsWith("g-")){e.preventDefault();showTab("drills",{keepScroll:true});const t=document.getElementById(id);if(t)t.scrollIntoView({block:"start"});}
+  else if(id==="install"){e.preventDefault();showTab("more");const t=document.getElementById(id);if(t)t.scrollIntoView({block:"center"});}
+});
+
+/* home cards */
+const SETMETA={b1m:["Weeks 1 to 8","Monday, set 1"],b1w:["Weeks 1 to 8","Wednesday, set 2"],b2m:["Weeks 9 to 16","Monday, set 1"],b2w:["Weeks 9 to 16","Wednesday, set 2"]};
+const minutesOf=(items,rounds,between,roundRest,tempo)=>{const one=items.reduce((s,it)=>s+(EX[it.i]?itemTime(it,tempo):0),0)+Math.max(0,items.length-1)*between;return Math.max(1,Math.round((one*rounds+(rounds-1)*roundRest)/60));};
+const namesOf=items=>items.filter(it=>EX[it.i]).map(it=>esc(EX[it.i].name)).join(" · ");
+function renderHome(){
+  $("#home-sets").innerHTML=GROUPS.map(g=>{const items=fromPreset(g.id),m=SETMETA[g.id]||[g.title,""];
+    return `<article class="card"><small>${esc(m[0])}</small><h3>${esc(m[1])}</h3><p class="list">${namesOf(items)}</p><div class="meta">${items.length} drills · 2 rounds · about ${minutesOf(items,2,15,90,1)} min</div><div class="act"><button type="button" class="go" data-hstart="${g.id}">Start</button><button type="button" data-hedit="${g.id}">Edit</button></div></article>`;}).join("");
+  $("#home-saved").innerHTML=SAVED.length?SAVED.map((r,k)=>`<article class="card"><small>Saved${r.saved?" "+new Date(r.saved).toLocaleDateString(undefined,{month:"short",day:"numeric"}):""}</small><h3>${esc(r.name)}</h3><p class="list">${namesOf(r.items)}</p><div class="meta">${r.items.length} ${r.items.length===1?"drill":"drills"} · ${r.rounds} ${r.rounds===1?"round":"rounds"} · about ${minutesOf(r.items,r.rounds,r.between==null?15:r.between,r.roundRest==null?90:r.roundRest,r.tempo||1)} min</div><div class="act"><button type="button" class="go" data-hsaved="${k}">Start</button><button type="button" data-hsedit="${k}">Edit</button></div></article>`).join("")
+    :`<p class="empty">Nothing saved yet. In the builder, arrange a routine, give it a name and tap Save; it appears here with its own Start button.</p>`;
+}
+function loadPresetUI(k){const pb=document.querySelector(`.rt-presets [data-preset="${k}"]`);if(pb)pb.click();else{RT.items=fromPreset(k);renderRT();}}
+PANES.home.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.hstart){loadPresetUI(b.dataset.hstart);startRoutine();}
+  else if(b.dataset.hedit){loadPresetUI(b.dataset.hedit);showTab("build");}
+  else if(b.dataset.hsaved!==undefined&&SAVED[+b.dataset.hsaved]){applySaved(SAVED[+b.dataset.hsaved]);startRoutine();}
+  else if(b.dataset.hsedit!==undefined&&SAVED[+b.dataset.hsedit]){applySaved(SAVED[+b.dataset.hsedit]);showTab("build");}
+});
+{const rs=renderSaved;renderSaved=function(){rs();renderHome();};}
+renderHome();
+{const inst=$("#install"),hi=$("#home-install");if(inst&&hi&&!inst.hidden)hi.hidden=false;}
+
+/* drills: show one set at a time */
+let SETF="ALL";
+function applySetFilter(){
+  GROUPS.forEach(g=>{const el=grpEls[g.id];if(!el)return;const any=plateViews.some(v=>v.ex.grp===g.id&&!v.root.hidden);el.hidden=!any||(SETF!=="ALL"&&g.id!==SETF);});
+  setTimeout(()=>{try{dirtyAll();}catch(e){}},30);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-set]");
+  if(b){SETF=b.dataset.set;press(b.parentElement,b);applySetFilter();const t=SETF!=="ALL"?grpEls[SETF]:null;if(t&&!t.hidden)t.scrollIntoView({block:"start"});else window.scrollTo(0,0);return;}
+  if(e.target.closest("button[data-level]"))setTimeout(applySetFilter,0);
+});
+
+/* builder: the start button rides along at the bottom */
+{
+  const sum=$("#startbar-sum"),go=$("#rt-start2");
+  const sync=()=>{sum.textContent=rtSum.textContent.replace(/^(\d+ min)\s*/,"$1 · ").replace(/,\s*\d+ sets$/,"");go.disabled=rtStart.disabled;};
+  go.addEventListener("click",()=>rtStart.click());
+  new MutationObserver(sync).observe(rtSum,{childList:true,characterData:true,subtree:true});
+  sync();
+}
 
 function fail(text){document.querySelectorAll(".msg").forEach(m=>{m.textContent=text;});}
 if(!window.THREE||!THREE.GLTFLoader){fail("The 3D library could not load, so the figures are unavailable. The written cues below still apply.");return;}
@@ -2011,6 +2193,26 @@ function applyPose(ex,P,u,place){
   for(const [S,Ar] of late){if(Ar.blend)armBlend(S,Ar);else armLate(S,Ar);}
 }
 
+/* world-space box of the figure over one full cycle, sampled at 12 phases; used to fit odd-shaped canvases */
+function boundsOf(ex){
+  const lo=new V(1e9,1e9,1e9),hi=new V(-1e9,-1e9,-1e9),p=new V();
+  for(let k=0;k<12;k++){const t=(k+.5)/12,d=drive(ex,t);applyPose(ex,ex.pose(d.u,d.seg,t,0),d.u,true);scene.updateMatrixWorld(true);
+    for(const m of meshes){m.skeleton.update();const pos=m.geometry.attributes.position;
+      for(let i=0;i<pos.count;i+=4){p.fromBufferAttribute(pos,i);m.boneTransform(i,p);p.applyMatrix4(m.matrixWorld);lo.min(p);hi.max(p);}}}
+  ex.box=[lo,hi];
+}
+const _fr=new V(),_fu=new V(),_ff=new V(),_fp=new V();
+function fitDist(ex,c,asp,az,el){
+  /* the camera distance at which the whole cycle fits the canvas with some air, whatever its aspect ratio */
+  _ff.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+  _fr.set(Math.cos(az),0,-Math.sin(az));
+  _fu.set(-Math.sin(az)*Math.sin(el),Math.cos(el),-Math.cos(az)*Math.sin(el));
+  const th=Math.tan(13*D),lo=ex.box[0],hi=ex.box[1];let need=0;
+  for(let k=0;k<8;k++){_fp.set(k&1?hi.x:lo.x,k&2?hi.y:lo.y,k&4?hi.z:lo.z);_fp.x-=c.x;_fp.y-=c.y;
+    const dz=_fp.dot(_ff),x=Math.abs(_fp.dot(_fr)),y=Math.abs(_fp.dot(_fu));
+    need=Math.max(need,x/(th*asp*.84)+dz,y/(th*.84)+dz);}
+  return need;
+}
 function lowest(filter){
   scene.updateMatrixWorld(true);
   const best={y:1e9,x:0},p=new V();
@@ -2104,7 +2306,9 @@ function renderView(v){
   const Tl=v.clock!=null?v.clock:T,t=(Tl%ex.total)/ex.total,d=drive(ex,t),P=ex.pose(d.u,d.seg,t,Math.floor(Tl/ex.total));
   applyPose(ex,P,d.u,true);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
   const bar=ex.prop==="bar";rig.visible=bar;mat.visible=!bar;
-  const asp=w/h,c=ex.cam,widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1),dist=c.d*v.zoom*widen,az=v.az*D,el=v.el*D;
+  const asp=w/h,c=ex.cam,az=v.az*D,el=v.el*D;let widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1);
+  if(v.dialog){if(!ex.box)boundsOf(ex);widen=Math.max(.8,fitDist(ex,c,asp,az,el)/c.d);}
+  const dist=c.d*v.zoom*widen;
   v.cam.aspect=w/h;v.cam.position.set(c.x+dist*Math.sin(az)*Math.cos(el),c.y+dist*Math.sin(el),dist*Math.cos(az)*Math.cos(el));
   v.cam.lookAt(c.x,c.y,0);v.cam.updateProjectionMatrix();
   if(ensureSize(w,h))v.dirty=true; /* first frame after the shared buffer grows can blit empty, so draw once more */
@@ -2185,7 +2389,7 @@ document.addEventListener("click",e=>{
     const lv=b.dataset.level;let n=0;const per={};
     plateViews.forEach(v=>{const show=lv==="ALL"||v.ex.level===lv;v.root.hidden=!show;if(show){n++;per[v.ex.grp]=1;v.dirty=true;}});
     GROUPS.forEach(g=>{grpEls[g.id].hidden=!per[g.id];});
-    $("#count").textContent=lv==="ALL"?"Showing all 20 drills":`Showing ${n} of 20 drills`;
+    $("#count").textContent=lv==="ALL"?`Showing all ${plateViews.length} drills`:`Showing ${n} of ${plateViews.length} drills`;
   }
 });
 

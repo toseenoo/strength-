@@ -1,6 +1,6 @@
 /* Offline cache for the installed app. The page itself is fetched fresh when online (falls back to the cache offline);
    the 3D library and fonts are cached on first use. Bump VERSION when the page changes to drop old copies. */
-const VERSION = 'mar-2026-12-24';
+const VERSION = 'mar-2026-12-24b';
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(['./', './index.html', './manifest.webmanifest']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
