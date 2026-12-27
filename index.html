@@ -464,7 +464,7 @@ dialog#player{width:min(1180px,96vw)}
             <label class="rt-check wide"><input type="checkbox" id="mu-on">Play YouTube during the session</label>
             <label class="wide">Playlist or video link<input type="url" id="mu-url" inputmode="url" placeholder="https://www.youtube.com/playlist?list=…"></label>
             <label class="wide">Volume<input type="range" id="mu-vol" min="0" max="100" step="5"></label>
-            <label class="rt-check wide"><input type="checkbox" id="mu-duck">Turn it down while the coach talks</label>
+            <label class="rt-check wide"><input type="checkbox" id="mu-duck">Turn it down while the coach talks <span class="rt-note" id="mu-duck-note" style="display:block;margin:2px 0 0"></span></label>
             <label class="rt-check wide"><input type="checkbox" id="mu-shuffle">Shuffle the playlist</label>
           </div>
           <p class="rt-note" id="mu-note" style="margin-top:10px"></p>
@@ -1261,14 +1261,14 @@ function voNote(){
   else if(voDead)n.textContent="The browser accepted the voice request but produced no speech. Cues continue as text and beeps.";
 }
 let musicDuck=()=>{},musicPause=()=>{};   /* set by the music section once the player exists */
-function hush(){const live=sqBusy||sq.length>0||(synth&&(synth.speaking||synth.pending));sq=[];sqBusy=false;sqTok++;clearTimeout(sqT1);clearTimeout(sqT2);vpStop();
+function hush(){const live=sqBusy||sq.length>0||(synth&&(synth.speaking||synth.pending));sq=[];sqBusy=false;sqTok++;clearTimeout(sqT1);clearTimeout(sqT2);vpStop();if(typeof musicDuck==="function")musicDuck(false);
   if(synth&&live){try{synth.cancel();}catch(e){}}return !!live;}
 function pump(){
   if(sqBusy||!sq.length||!voiceOn())return;
   const it=sq.shift(),tok=sqTok;sqBusy=true;
   const segs=vpActive()?vpSegs(it.t):null;
   if(segs){let over=false;const fin=()=>{if(over||tok!==sqTok)return;over=true;clearTimeout(sqT2);sqBusy=false;musicDuck(false);if(it.done)it.done();pump();};
-    vpSpeak(segs,VO.rate,()=>{musicDuck(true);if(tok===sqTok&&it.line)it.line(it.t);},fin,
+    vpSpeak(segs,VO.rate,()=>{musicDuck(true,vpDur(it.t));if(tok===sqTok&&it.line)it.line(it.t);},fin,
       ()=>{if(over||tok!==sqTok)return;over=true;clearTimeout(sqT2);synthLine(it,tok);});   /* audio refused (not primed by a tap yet): this line goes to the phone voice */
     sqT2=setTimeout(()=>{if(tok===sqTok&&!over){vpStop();fin();}},4000+1000*(vpDur(it.t)||3));
     return;}
@@ -1780,7 +1780,9 @@ renderSaved();
 const MU=Object.assign({on:false,url:"",vol:60,duck:true,shuffle:false},store.get("mar.music.v1",{}));
 const saveMU=()=>store.set("mar.music.v1",MU);
 const muOn=$("#mu-on"),muUrl=$("#mu-url"),muVol=$("#mu-vol"),muDuck=$("#mu-duck"),muShuf=$("#mu-shuffle"),muNote=$("#mu-note"),plMusic=$("#pl-music"),muTitle=$("#mu-title"),muToggle=$("#mu-toggle"),muNext=$("#mu-next"),ytHost=$("#yt-host");
+const iosMedia=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 muOn.checked=MU.on;muUrl.value=MU.url;muVol.value=MU.vol;muDuck.checked=MU.duck;muShuf.checked=MU.shuffle;
+{const n=document.querySelector("#mu-duck-note");if(n)n.textContent=iosMedia?"On iPhone a web page cannot lower the music part-way, so it is muted while the coach gives a longer line; short call-outs play over it. Untick to keep the music going (the coach is loud enough to be heard over it)." :"The music drops to 30% while the coach speaks.";}
 const parseYT=u=>{u=String(u||"").trim();const l=u.match(/[?&]list=([\w-]+)/),v=u.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return l?{list:l[1],video:v?v[1]:null}:(v?{video:v[1]}:null);};
 const FRAMED=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();   /* claude.ai shows the page in a frame that refuses other sites' players */
 let yt=null,ytReady=false,ytState=-1,ytWanted=false,ytSrc="",duckT=0;
@@ -1789,7 +1791,7 @@ function muSync(){
   if(!MU.on)muNote.textContent="Off. Turn it on, paste a YouTube playlist or video link, and it plays on the session screen.";
   else if(!src)muNote.textContent=MU.url?"That is not a YouTube playlist or video link.":"Paste a YouTube playlist or video link, for example https://www.youtube.com/playlist?list=…";
   else if(FRAMED)muNote.innerHTML=`This viewer blocks embedded players, so the music will not load here. Open the downloaded page in Safari or Chrome for music in the session, or <a href="${esc(MU.url)}" target="_blank" rel="noopener">play it in YouTube</a> and come back.`;
-  else muNote.textContent=(src.list?"The playlist":"The video")+" plays in a small player on the session screen, paused with the routine and turned down while the coach talks. On a phone, tap play on it once if it does not start by itself.";
+  else muNote.textContent=(src.list?"The playlist":"The video")+" plays in a small player on the session screen, paused with the routine and "+(iosMedia?"muted while the coach talks (iPhone keeps music at full volume otherwise: the Volume slider has no effect here, so set the level with the phone's buttons)":"turned down while the coach talks")+". On a phone, tap play on it once if it does not start by itself.";
 }
 muOn.addEventListener("change",()=>{MU.on=muOn.checked;saveMU();muSync();});
 muUrl.addEventListener("change",()=>{MU.url=muUrl.value.trim();saveMU();muSync();});
@@ -1817,12 +1819,16 @@ function musicStart(){
     const vars={autoplay:1,playsinline:1,controls:1,rel:0,modestbranding:1};if(src.list){vars.listType="playlist";vars.list=src.list;}
     yt=new YT.Player("yt-frame",{width:"100%",height:"100%",host:"https://www.youtube-nocookie.com",videoId:src.list?undefined:src.video,playerVars:vars,events:{
       onReady:()=>{ytReady=true;muTitle.textContent="";try{yt.setVolume(MU.vol);if(MU.shuffle&&src.list)yt.setShuffle(true);if(ytWanted&&!PL.paused)yt.playVideo();}catch(e){}},
-      onStateChange:e=>{ytState=e.data;muToggle.textContent=e.data===1?"Pause music":"Play music";try{const d=yt.getVideoData();if(d&&d.title)muTitle.textContent=d.title;}catch(err){}},
+      onStateChange:e=>{ytState=e.data;muToggle.textContent=e.data===1?"Pause music":"Play music";if(e.data===1&&!speechBusy()){ducked=false;try{if(iosMedia)yt.unMute();}catch(err){}}try{const d=yt.getVideoData();if(d&&d.title)muTitle.textContent=d.title;}catch(err){}},
       onError:()=>{muTitle.textContent="YouTube could not play that link.";}}});
   }).catch(muFail);
 }
-musicDuck=on=>{clearTimeout(duckT);if(!yt||!ytReady||!MU.duck||ytState!==1)return;
-  if(on){try{yt.setVolume(Math.round(MU.vol*.3));}catch(e){}}else duckT=setTimeout(()=>{try{yt.setVolume(MU.vol);}catch(e){}},350);};
+/* iOS ignores volume changes on media (the slider and a 30% duck do nothing there), so on iOS the music is muted while the coach talks instead */
+let ducked=false;
+musicDuck=(on,dur)=>{clearTimeout(duckT);if(!yt||!ytReady||!MU.duck)return;
+  if(on){if(ytState!==1)return;if(iosMedia&&!ducked&&dur!=null&&dur<1.6)return;   /* a short call-out rides over the music; longer lines mute it */
+    ducked=true;try{if(iosMedia)yt.mute();else yt.setVolume(Math.round(MU.vol*.3));}catch(e){}}
+  else if(ducked)duckT=setTimeout(()=>{ducked=false;try{if(iosMedia)yt.unMute();else yt.setVolume(MU.vol);}catch(e){}},350);};
 musicPause=p=>{if(!yt||!ytReady)return;try{if(p)yt.pauseVideo();else if(ytWanted)yt.playVideo();}catch(e){}};
 muToggle.addEventListener("click",()=>{if(!yt||!ytReady)return;try{if(ytState===1){ytWanted=false;yt.pauseVideo();}else{ytWanted=true;yt.playVideo();}}catch(e){}});
 muNext.addEventListener("click",()=>{if(yt&&ytReady)try{yt.nextVideo();}catch(e){}});
