@@ -15,13 +15,12 @@ Files:
   manifest.webmanifest     app name, colours and icons
   icon-180.png, icon-192.png, icon-512.png, icon-512-maskable.png
   sw.js                    offline cache (registers only when served over https)
-  voices.json              the list of built-in coach voices
-  voice-bella.mp3/.json    Coach Bella: every line the coach can say, pre-recorded (energetic female voice)
-  voice-fenrir.mp3/.json   Coach Fenrir: the same lines in a male voice
-                           Built-in voices play as ordinary audio, so they follow AirPlay, Bluetooth and a mirrored
-                           TV together with the music — the phone's own speech voices stay on the handset. Pick one
-                           under Builder → Voice coach → Voice, or tap "Coach voice on the TV" on the TV card in the
-                           player. Only the chosen voice is downloaded (once, then kept offline).
+  voices.json              the list of built-in coaches (the first one is the default)
+  voice-<name>.mp3/.json   one pack per coach: every line the coach can say, pre-recorded
+                           Bella and Fenrir (American), Emma and Fable (British). The coaches play as ordinary audio,
+                           so the voice follows AirPlay, Bluetooth and a mirrored TV together with the music. Pick one
+                           under Builder → Voice coach → Voice; only the chosen coach is downloaded (16 MB, once, then
+                           kept offline). The phone's own speech voice is used only if no pack can be loaded.
 
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.

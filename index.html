@@ -595,14 +595,13 @@ dialog#player{width:min(1180px,96vw)}
   <div class="pl-veil" id="pl-veil" hidden></div>
   <div class="pl-sheet" id="pl-tv" hidden>
     <h4>On a TV</h4>
-    <p>A web page cannot start AirPlay or casting by itself, so mirror the whole screen, then go full screen here. The music travels with it; the phone's own voice does not (iOS keeps system speech on the handset), so switch the coach to a built-in voice, which plays as audio.</p>
-    <p class="rt-note" id="tv-voice-note"></p>
+    <p>A web page cannot start AirPlay or casting by itself, so mirror the whole screen, then go full screen here. The coach's voice and the music travel with it.</p>
     <ul>
       <li><b>iPhone or iPad</b> — Control Center → Screen Mirroring → your Apple TV or AirPlay TV.</li>
       <li><b>Mac</b> — Control Center → Screen Mirroring, or the AirPlay icon in Safari's address bar.</li>
       <li><b>Android or Chrome</b> — the browser menu → Cast, then pick the TV.</li>
     </ul>
-    <div class="group"><button type="button" id="tv-voice" class="primary">Coach voice on the TV</button><button type="button" id="tv-full">Go full screen</button><button type="button" id="tv-close">Close</button></div>
+    <div class="group"><button type="button" id="tv-full" class="primary">Go full screen</button><button type="button" id="tv-close">Close</button></div>
   </div>
   <div class="pl-ctl">
     <div class="group" role="group" aria-label="Routine playback">
@@ -1149,14 +1148,14 @@ const saveRT=()=>store.set("mar.routine.v1",RT);
 
 /* ---------- voice ---------- */
 const synth=("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window)?window.speechSynthesis:null;
-const VO=Object.assign({on:true,uri:"",rate:1,detail:"coach",beeps:true},store.get("mar.voice.v1",{}));
+const VO=Object.assign({on:true,uri:"pack",rate:1,detail:"coach",beeps:true},store.get("mar.voice.v1",{}));
 const saveVO=()=>store.set("mar.voice.v1",VO);
 /* --- built-in coach voices: pre-rendered voice packs (voice-<id>.mp3 + voice-<id>.json, listed in voices.json) played as
        ordinary audio, so they follow AirPlay, Bluetooth and a mirrored TV together with the music. The phone's own voice is
        system speech, which iOS keeps on the handset whatever the audio route. Lines a pack does not know fall through to the
        phone's voice, and so does everything while a pack is still downloading. --- */
 const VP={ok:false,packs:[],loaded:{},cur:null,map:null,el:null,maxw:1,gap:.12,busy:false,tok:0,unlocked:false,priming:false,loading:null,note:"",miss:[]};
-const vpId=()=>{const u=VO.uri||"";if(!/^pack(:|$)/.test(u))return "";const id=u.split(":")[1];if(id&&VP.packs.some(p=>p.id===id))return id;return VP.packs.length?VP.packs[0].id:"";};
+const vpId=()=>{if(!VP.packs.length)return "";const m=/^pack:(.+)$/.exec(VO.uri||"");if(m&&VP.packs.some(p=>p.id===m[1]))return m[1];return VP.packs[0].id;};   /* the coaches are the only voices: anything else means the first one */
 const vpPack=()=>VP.packs.find(p=>p.id===vpId())||null;
 const vpActive=()=>!!(VP.map&&VP.el&&vpId()&&VP.cur===vpId());
 const vpNorm=t=>t.replace(/(\d)\s?s\b/g,"$1 seconds").replace(/(\d)\s?cm\b/g,"$1 centimetres").replace(/°/g," degrees").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
@@ -1183,14 +1182,15 @@ function vpIndex(){                       /* which packs exist; then fetch the c
   if(location.protocol==="file:")return;
   fetch("voices.json").then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{
     VP.packs=(Array.isArray(j)?j:j.packs||[]).filter(p=>p&&p.id);VP.ok=VP.packs.length>0;VP.note="";
-    if(vpId())vpLoad(vpId());
+    if(vpId()){if(VO.uri!=="pack:"+vpId()){VO.uri="pack:"+vpId();saveVO();}vpLoad(vpId());}
   }).catch(()=>{VP.ok=false;VP.note="The built-in voices are not available here; they travel with the app on its own site. Using the phone's voice instead.";})
   .finally(vpRefresh);
 }
 function vpSwitch(id){                    /* make a downloaded pack the live one */
   const L=VP.loaded[id];if(!L)return;
-  if(VP.el&&VP.el!==L.el){vpStop();}
+  const d=VP.busy?VP.onDone:null;if(VP.el&&VP.el!==L.el)vpStop();
   VP.map=L.map;VP.maxw=L.maxw;VP.gap=L.gap;VP.el=L.el;VP.cur=id;VP.unlocked=false;spc=0;
+  if(d)d();                               /* a line cut off by the switch counts as finished, so the queue carries on in the new voice */
 }
 function vpLoad(id){                      /* fetch a pack's map and audio (the whole file, so every seek is local and exact), once */
   if(!id)return;
@@ -1220,7 +1220,7 @@ function vpUnlock(){                      /* iOS lets audio start only inside a 
 }
 function vpStop(){VP.tok++;VP.busy=false;if(VP.el&&!VP.priming){try{VP.el.pause();}catch(e){}}}
 function vpSpeak(segs,rate,onStart,onDone,onFail){
-  const el=VP.el,tok=++VP.tok;VP.busy=true;let k=0,started=false;
+  const el=VP.el,tok=++VP.tok;VP.busy=true;VP.onDone=onDone;let k=0,started=false;
   rate=rate||1;try{el.playbackRate=rate;}catch(e){}
   const done=()=>{if(tok!==VP.tok)return;VP.busy=false;onDone();};
   const next=()=>{
@@ -1246,16 +1246,17 @@ function fillVoices(){
   const all=synth?(synth.getVoices()||[]):[],en=all.filter(v=>/^en/i.test(v.lang));
   voices=(en.length?en:all).slice().sort((a,b)=>(a.lang+a.name).localeCompare(b.lang+b.name));
   const sel=$("#vo-voice");
-  sel.innerHTML=VP.packs.map(p=>`<option value="pack:${esc(p.id)}">Coach ${esc(p.name)}${p.desc?" ("+esc(p.desc)+")":""} — built-in, plays on TV</option>`).join("")+`<option value="">${synth?"Phone voice (system default)":"No phone voice here"}</option>`+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-  sel.value=vpId()?"pack:"+vpId():voices.some(v=>v.voiceURI===VO.uri)?VO.uri:"";
+  if(VP.ok){sel.innerHTML=VP.packs.map(p=>`<option value="pack:${esc(p.id)}">${esc(p.name)}${p.accent?" ("+esc(p.accent)+")":""}</option>`).join("");sel.value="pack:"+vpId();return;}
+  sel.innerHTML=`<option value="">${synth?"Phone voice (system default)":"No voice available here"}</option>`+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+  sel.value=voices.some(v=>v.voiceURI===VO.uri)?VO.uri:"";
 }
 function voNote(){
   const n=$("#vo-note");
   const P=vpPack();
-  if(P&&VP.loading===P.id)n.textContent=`Downloading the built-in voice "${P.name}" (about ${P.mb||15} MB, once; it is kept for offline use). The phone's voice fills in until it arrives.`;
-  else if(P&&VP.cur===P.id)n.textContent=`Built-in coach ${P.name}: the voice plays as audio, so it goes wherever the music goes, including a mirrored TV, AirPlay or Bluetooth. The phone's own voices stay on the handset.`;
-  else if(/^pack/.test(VO.uri||"")&&VP.note)n.textContent=VP.note;
-  else if(/^pack/.test(VO.uri||"")&&P)n.textContent=`Built-in coach ${P.name} is selected and will load shortly.`;
+  if(P&&VP.loading===P.id)n.textContent=`Downloading ${P.name}'s voice (about ${P.mb||16} MB, once; it is kept for offline use). The phone's voice fills in until it arrives.`;
+  else if(P&&VP.cur===P.id)n.textContent=`${P.name}${P.accent?" ("+P.accent+")":""} plays as audio, so the voice goes wherever the music goes: a mirrored TV, AirPlay or Bluetooth. Only the chosen coach is downloaded.`;
+  else if(P&&VP.note)n.textContent=VP.note;
+  else if(P)n.textContent=`${P.name} is selected and will load shortly.`;
   else if(!synth)n.textContent="This browser does not offer speech, so the coach is silent here. Every cue still appears as text, and the beeps still work.";
   else if(voDead)n.textContent="The browser accepted the voice request but produced no speech. Cues continue as text and beeps.";
 }
@@ -1867,18 +1868,6 @@ $("#tv-close").addEventListener("click",()=>tvShow(false));
 tvVeil.addEventListener("click",()=>tvShow(false));
 pdlg.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tvSheet.hidden){e.preventDefault();e.stopPropagation();tvShow(false);}},true);
 pdlg.addEventListener("close",()=>tvShow(false));
-function tvVoiceSync(){
-  if(tvSheet.hidden)return;
-  const P=vpPack(),id=vpId();$("#tv-voice").disabled=!!id;
-  $("#tv-voice-note").textContent=!id?"":VP.loading===id?`Downloading the built-in voice${P?" "+P.name:""} (once, about ${(P&&P.mb)||15} MB). The phone's voice fills in until it arrives; then the coach plays through the same audio route as the music.`
-    :VP.cur===id?`The built-in voice${P?" "+P.name:""} is on: the coach plays through the same audio route as the music.`:(VP.note||"");
-}
-VP.sync=tvVoiceSync;
-$("#tv-voice").addEventListener("click",()=>{
-  if(!VP.ok){$("#tv-voice-note").textContent=VP.note||"The built-in voices are still loading. Try again in a moment.";return;}
-  vpUse(vpId());tvVoiceSync();   /* the line being spoken finishes on the phone; everything after it plays from the pack */
-});
-{const o=new MutationObserver(tvVoiceSync);o.observe(tvSheet,{attributes:true,attributeFilter:["hidden"]});}
 $("#tv-full").addEventListener("click",()=>{tvShow(false);if(!fsEl()&&!pdlg.classList.contains("immersive"))plFull.click();});
 
 /* --- installable app: an install note when the page runs on its own, an offline cache when it is served over https --- */
