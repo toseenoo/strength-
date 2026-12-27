@@ -15,12 +15,16 @@ Files:
   manifest.webmanifest     app name, colours and icons
   icon-180.png, icon-192.png, icon-512.png, icon-512-maskable.png
   sw.js                    offline cache (registers only when served over https)
+  avatar-female.json       the second figure (a woman), loaded when a female coach is chosen or the Figure setting says so
   voices.json              the list of built-in coaches (the first one is the default)
   voice-<name>.mp3/.json   one pack per coach: every line the coach can say, pre-recorded
                            Bella and Fenrir (American), Emma and Fable (British). The coaches play as ordinary audio,
                            so the voice follows AirPlay, Bluetooth and a mirrored TV together with the music. Pick one
                            under Builder → Voice coach → Voice; only the chosen coach is downloaded (16 MB, once, then
                            kept offline). The phone's own speech voice is used only if no pack can be loaded.
+
+Natural motion (breathing, weight shifts, blinks, eye contact, a mouth that follows the coach's voice) is on by default;
+Builder → Voice coach has the switch and the Figure choice (matches the coach / man / woman).
 
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.
