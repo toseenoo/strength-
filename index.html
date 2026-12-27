@@ -321,29 +321,6 @@ dialog#player{width:min(1180px,96vw)}
   .hero p{font-size:16px}
   dialog#player,dialog#focus{padding-top:env(safe-area-inset-top,0px)}
 }
-
-#lab{position:fixed;inset:0;z-index:60;background:#0e1420;color:#e8edf5;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));font-family:inherit}
-#lab[hidden]{display:none}
-.lab-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
-.lab-top h2{margin:0;font-size:1.25rem}.lab-top p{margin:0;color:#9fb0c8;font-size:.9rem;flex:1 1 240px}
-.lab-top button,.lab-ctl button{background:#1d2738;color:#e8edf5;border:1px solid #33425a;border-radius:999px;padding:7px 14px;font:inherit}
-.lab-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
-.lab-chips button{flex:0 0 auto;background:#1a2231;color:#cfd8e6;border:1px solid #2d3a50;border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem}
-.lab-chips button[aria-pressed="true"]{background:#d94a5a;border-color:#d94a5a;color:#fff}
-.lab-stages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:640px) and (orientation:portrait){.lab-stages{grid-template-columns:1fr}}
-.lab-fig{margin:0;background:#151c29;border-radius:14px;overflow:hidden}
-.lab-fig figcaption{padding:6px 12px;font-weight:600;font-size:.9rem;color:#9fb0c8}
-.lab-fig .stage{position:relative;aspect-ratio:1.25;min-height:220px}
-.lab-fig .stage .cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.lab-fig .stage .msg,.lab-fig .stage .xp{display:none}
-.lab-fig .stage .now{display:none}
-.lab-fig .stage .tempo{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex;background:#0b0f17}
-.lab-fig .stage .tempo i{display:block;height:100%;opacity:.35;background:#4b5b76}.lab-fig .stage .tempo i.on{opacity:1}.lab-fig .stage .tempo i.work{background:#d94a5a}.lab-fig .stage .tempo i.hold{background:#e0b14a}.lab-fig .stage .tempo i.return{background:#4a8fd9}.lab-fig .stage .tempo i.rest{background:#4b5b76}
-.lab-fig .stage .tempo .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
-.lab-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;font-size:.92rem}
-.lab-ctl label{display:flex;align-items:center;gap:6px}.lab-sp{flex:1}
-.lab-note{color:#9fb0c8;font-size:.85rem;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -475,8 +452,6 @@ dialog#player{width:min(1180px,96vw)}
               <option value="full">Setup and breathing cues, then counts</option>
               <option value="counts">Counts and timing only</option>
               <option value="names">Drill names, go and rest only</option></select></label>
-            <label class="wide">Figure<select id="av-sel"><option value="auto">Matches the coach</option><option value="male">Man</option><option value="female">Woman</option></select></label>
-            <label class="rt-check wide"><input type="checkbox" id="nat-on">Natural motion <span class="rt-note" style="display:block;margin:2px 0 0">Breathing, weight shifts, settles, blinks, eye contact and a mouth that moves with the coach's voice.</span></label>
             <label class="wide">Speaking speed<input type="range" id="vo-rate" min="0.8" max="1.35" step="0.05"></label>
             <label class="rt-check wide"><input type="checkbox" id="vo-beeps">Countdown beeps</label>
           </div>
@@ -603,29 +578,6 @@ dialog#player{width:min(1180px,96vw)}
   </div>
 </dialog>
 
-
-<section id="lab" hidden aria-label="Motion lab">
-  <header class="lab-top"><h2>Motion lab</h2><p>Same drill, same clock. Left: the current engine. Right: with the natural-motion layers.</p><button type="button" id="lab-close">Back to the app</button></header>
-  <div class="lab-chips" id="lab-chips"></div>
-  <div class="lab-stages">
-    <figure class="lab-fig"><figcaption>Now</figcaption><div class="stage" id="lab-a"></div></figure>
-    <figure class="lab-fig"><figcaption>Natural</figcaption><div class="stage" id="lab-b"></div></figure>
-  </div>
-  <div class="lab-ctl">
-    <label><input type="checkbox" data-nat="ease" checked>Easing</label>
-    <label><input type="checkbox" data-nat="settle" checked>Settle</label>
-    <label><input type="checkbox" data-nat="shift" checked>Weight shift</label>
-    <label><input type="checkbox" data-nat="breath" checked>Breath and sway</label>
-    <label><input type="checkbox" data-nat="head" checked>Head</label>
-    <label><input type="checkbox" data-face="eyes" checked>Eyes and brows</label>
-    <label><input type="checkbox" data-face="talk" checked>Talk</label>
-    <button type="button" id="lab-say">Say a line</button>
-    <button type="button" id="lab-fig">Woman</button>
-    <span class="lab-sp"></span>
-    <button type="button" id="lab-slow">Half speed</button><button type="button" id="lab-play">Pause</button>
-  </div>
-  <p class="lab-note">Drag either figure to turn it. Untick a layer to see what it contributes; the left figure never changes.</p>
-</section>
 <dialog id="player" aria-labelledby="pl-name">
   <div class="pl-top"><div><small id="pl-step"></small><h3 id="pl-name"></h3></div><button type="button" id="pl-end">End routine</button></div>
   <div class="pl-line" id="pl-line" aria-hidden="true"></div>
@@ -1131,125 +1083,12 @@ const EX=[
 ];
 EX.forEach(e=>{e.total=e.segs.reduce((s,x)=>s+x.d,0);});
 
-
-/* ---------------------------------------------------------------- natural motion (per view: v.natural) */
-const NAT={on:(()=>{try{const v=localStorage.getItem("mar.natural.v1");return v==null?true:JSON.parse(v);}catch(e){return true;}})(),ease:true,settle:true,shift:true,breath:true,head:true,OS:.025};
-const natOf=v=>v.natural===undefined?NAT.on:!!v.natural;
-const ssharp=(x,a)=>{const p=Math.pow(x,a),q=Math.pow(1-x,a);return p/(p+q);};
-function segCls(s){
-  if(s.cls)return s.cls;
-  const n=s.n.toLowerCase();let c="ret";
-  if(s.k==="hold"||s.k==="rest")c="hold";
-  else if(/step|follow|switch|transfer|tap|hand back|^air|circle/.test(n))c="step";
-  else if(/down|lower|squat|hinge|lunge out|fold|dip|drop|pull into|roll/.test(n))c="ecc";
-  else if(/up|stand|press|push|drive|lift|kick|snap|swing|punch|row|crunch|chop|serve|extend|reach|open|close the hip|pike/.test(n))c="con";
-  return s.cls=c;
-}
-function easeNat(k,c){
-  if(c==="ecc")return ssharp(Math.pow(k,.8),1.25);
-  if(c==="con"){let e=ssharp(Math.pow(k,1.15),1.4);if(NAT.settle&&k>.62)e+=NAT.OS*Math.sin(Math.PI*(k-.62)/.38);return e;}
-  if(c==="step"){let e=ssharp(k,1.5);if(NAT.settle&&k>.7)e+=.012*Math.sin(Math.PI*(k-.7)/.3);return e;}
-  if(c==="ret")return ssharp(Math.pow(k,.92),1.15);
-  return .5-.5*Math.cos(Math.PI*k);
-}
-const natLeg=(P,side,near)=>P["leg"+side]||(side===near?P.legN:(P.legF||P.legN));
-const natLift=(P,side,near)=>{const L=natLeg(P,side,near);return L&&!Array.isArray(L)&&L.foot?(L.foot[1]||0):0;};
-function naturalize(ex,P,d,t,Tl,v){
-  P=Object.assign({},P);
-  const near=ex.front>0?"R":"L";
-  if(NAT.settle){ /* a drive may overshoot its end pose, but never lift the pelvis above it: the feet stay planted */
-    const s=d.seg,over=(s.u[1]-s.u[0])*(d.u-s.u[1]);
-    if(over>1e-6){const Pe=ex.pose(s.u[1],s,t,0);if(Pe&&Pe.hipH!=null&&P.hipH!=null&&P.hipH>Pe.hipH)P.hipH=Pe.hipH;}
-  }
-  if(NAT.shift&&ex.pin==="hipsH"){
-    /* anticipation: look 160 ms ahead; the pelvis moves toward the leg that will carry the weight */
-    const dt=.16/ex.total,t2=(t+dt)%1,d2=drive(ex,t2,true),P2=ex.pose(d2.u,d2.seg,t2,0)||P;
-    const air=side=>Math.max(clamp(natLift(P,side,near)/.03,0,1),.7*clamp(natLift(P2,side,near)/.03,0,1));
-    const aL=air("L"),aR=air("R");
-    if(aL!==aR){const want=.028*(aR-aL);v.natShift=v.natShift==null?want:v.natShift+(want-v.natShift)*.25;P.hz=(P.hz||0)+v.natShift;}
-    else if(v.natShift){v.natShift*=.8;P.hz=(P.hz||0)+v.natShift;}
-  }
-  if(NAT.breath){
-    const b=Math.sin(2*Math.PI*.26*Tl),hold=d.seg.k==="hold";
-    P.s2=P.s2+.7*b;P.neck=P.neck-.3*b;
-    if(ex.pin==="hipsH"){
-      P.hx=(P.hx||0)+.003*Math.sin(2*Math.PI*.11*Tl)+.002*Math.sin(2*Math.PI*.23*Tl+1);
-      P.hz=(P.hz||0)+.0025*Math.sin(2*Math.PI*.09*Tl+2);
-      if(hold&&P.effort>.75){const tr=.0012*(P.effort-.75)/.25;P.hx+=tr*Math.sin(2*Math.PI*7.3*Tl);P.hz+=tr*Math.sin(2*Math.PI*6.1*Tl+.7);}
-    }
-  }
-  return P;
-}
-
-/* ---------------------------------------------------------------- face: blinks, gaze, brows, talking */
-const FACE={blink:true,gaze:true,brows:true,talk:true};
-let FB=null,blinkNext=2.5,blinkT0=-1,sacT=0,sacX=0,sacY=0,sacGX=0,sacGY=0,talkLvl=0,talkT=0;
-const fv1=new THREE.Vector3(),fv2=new THREE.Vector3(),fv3=new THREE.Vector3(),fq=new THREE.Quaternion();
-function faceBones(){
-  if(FB)return FB;const g=n=>bone[n]||null;
-  FB={lt:[g("Bip01_LEyeBlinkTop"),g("Bip01_REyeBlinkTop")],lb:[g("Bip01_LEyeBlinkBottom"),g("Bip01_REyeBlinkBottom")],eye:[g("Bip01_LEye"),g("Bip01_REye")],
-      jaw:g("Bip01_MJaw"),ib:[g("Bip01_LInnerEyebrow"),g("Bip01_RInnerEyebrow")],ob:[g("Bip01_LOuterEyebrow"),g("Bip01_ROuterEyebrow")],ok:false};
-  FB.ok=!!(FB.eye[0]&&FB.eye[1]&&FB.lt[0]&&FB.lt[1]&&FB.jaw);
-  return FB;
-}
-function blinkAmt(now){                        /* now in seconds; a blink every 2.5-6 s: 70 ms down, 40 ms shut, 110 ms up */
-  if(blinkT0<0){if(now>=blinkNext)blinkT0=now;else return 0;}
-  const k=now-blinkT0;
-  if(k<.07)return k/.07;if(k<.11)return 1;if(k<.22)return 1-(k-.11)/.11;
-  blinkT0=-1;blinkNext=now+2.5+3.5*Math.random();return 0;
-}
-function talkLevel(now){                       /* 0..1 mouth opening from the pack's envelope at the audio clock, with a quick attack and a short release */
-  let want=0;
-  if(VP.busy&&VP.el&&VP.env){const i=Math.floor(VP.el.currentTime*VP.env.rate);if(i>=0&&i<VP.env.n){const b=VP.env.data[i>>1];want=((i&1)?(b&15):(b>>4))/15;}}
-  const dt=Math.min(.1,Math.max(0,now-talkT));talkT=now;
-  const a=want>talkLvl?1-Math.exp(-dt/.03):1-Math.exp(-dt/.07);
-  talkLvl+=(want-talkLvl)*a;return talkLvl;
-}
-function faceLayer(v,P,now){
-  const F=faceBones();if(!F.ok)return;
-  const talk=FACE.talk?talkLevel(now):0;
-  if(FACE.blink){const b=blinkAmt(now);if(b>0){for(const l of F.lt)l.position.x-=.0055*b;for(const l of F.lb)if(l)l.position.x+=.0012*b;}}
-  if(FACE.brows){
-    const eff=clamp((P.effort-.55)/.45,0,1),knit=10*eff,raise=talk>.35?4*(talk-.35)/.65:0;      /* effort knits the brows; speaking lifts them a touch */
-    for(const b of F.ib)if(b)b.rotateX((knit-raise)*D);for(const b of F.ob)if(b)b.rotateX(-raise*D);
-  }
-  if(FACE.talk&&talk>.02)F.jaw.rotateZ(7*Math.pow(talk,.8)*D);
-  if(FACE.gaze){
-    /* eye contact with the viewer while the coach is speaking; otherwise straight ahead with small saccades, a little ahead of the head's turn */
-    const talking=VP.busy||(typeof speechBusy==="function"&&speechBusy());
-    if(now>sacT){sacT=now+.6+1.9*Math.random();sacGX=(Math.random()-.5)*5;sacGY=(Math.random()-.5)*3;}
-    sacX+=(sacGX-sacX)*.3;sacY+=(sacGY-sacY)*.3;
-    F.eye[0].getWorldPosition(fv1);F.eye[1].getWorldPosition(fv2);fv1.add(fv2).multiplyScalar(.5);   /* between the eyes */
-    fv3.crossVectors(hUp,hAnt).normalize();                                                              /* head's lateral axis */
-    let yawCam=0;
-    if(talking&&v.cam){fv2.copy(v.cam.position).sub(fv1).normalize();yawCam=Math.atan2(fv2.dot(fv3),fv2.dot(hAnt))/D;}
-    else{fv2.copy(hAnt).addScaledVector(fv3,Math.sin((sacX+(v.natYaw||0)*.6)*D)).addScaledVector(hUp,Math.sin(sacY*D)).normalize();}
-    v.lookYaw=talking?clamp(yawCam,-14,14):0;                                                           /* the head follows part of the way, next frame */
-    for(const e of F.eye){
-      e.getWorldQuaternion(fq);fv3.set(1,0,0).applyQuaternion(fq);                                      /* the eye's forward axis in the world */
-      const ang=Math.acos(clamp(fv3.dot(fv2),-1,1));
-      if(ang>1e-3){const ax=new THREE.Vector3().crossVectors(fv3,fv2).normalize();rotW(e,ax,Math.min(ang,22*D));}
-    }
-  }
-}
-function headLead(v,P,Tl){
-  /* the head turns toward the direction the pelvis is travelling (pose space), a few degrees, smoothed; plus a slow drift */
-  const hz=P.hz||0,hx=P.hx||0;let yaw=0;
-  if(v.natPrev&&Math.abs(Tl-v.natPrev.t)<.2&&Tl>v.natPrev.t){
-    const dt=Tl-v.natPrev.t,vz=(hz-v.natPrev.hz)/dt,vx=(hx-v.natPrev.hx)/dt;
-    yaw=clamp(vz*28,-9,9);v.natVx=vx;
-  }
-  v.natPrev={t:Tl,hz,hx};
-  yaw+=v.lookYaw||0;v.natYaw=v.natYaw==null?yaw:v.natYaw+(yaw-v.natYaw)*.12;
-  const drift=.9*Math.sin(2*Math.PI*.17*Tl+3)+.5*Math.sin(2*Math.PI*.31*Tl);
-  rotW(head,UPV,(v.natYaw+drift)*D);
-}
-function drive(ex,t,nat){
+function drive(ex,t){
   const x=t*ex.total;let acc=0;
   for(let i=0;i<ex.segs.length;i++){
     const s=ex.segs[i];
     if(x<acc+s.d||i===ex.segs.length-1){
-      const k=Math.min(1,Math.max(0,(x-acc)/s.d)),e=nat&&NAT.ease?easeNat(k,segCls(s)):.5-.5*Math.cos(Math.PI*k);
+      const k=Math.min(1,Math.max(0,(x-acc)/s.d)),e=.5-.5*Math.cos(Math.PI*k);
       return {i,seg:s,u:s.u[0]+(s.u[1]-s.u[0])*e};
     }
     acc+=s.d;
@@ -1309,29 +1148,13 @@ const saveRT=()=>store.set("mar.routine.v1",RT);
 
 /* ---------- voice ---------- */
 const synth=("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window)?window.speechSynthesis:null;
-
-/* ---------------------------------------------------------------- figures: the embedded one plus packs loaded on demand */
-let curModel=null,LEG0=0,HIPK=1,ARM0=0,ARMK=1,HIPW0=0,HIPWK=1;const CAL_ARM={minY:1e9};
-const AV={cur:null,want:store.get("mar.avatar.v1","auto"),packs:{},loading:null};
-function hairMat(src){return new THREE.MeshStandardMaterial({map:tex(src,true),alphaTest:.45,side:THREE.DoubleSide,roughness:.85,metalness:0});}
-function avatarWant(){
-  if(AV.want==="male"||AV.want==="female")return AV.want;
-  const P=(typeof vpPack==="function")?vpPack():null;return P&&P.gender==="f"?"female":"male";
-}
-function avatarSync(){
-  const want=avatarWant();if(want===AV.cur||AV.loading===want)return;
-  if(AV.packs[want]){adoptAvatar(AV.packs[want],want);return;}
-  if(location.protocol==="file:")return;
-  AV.loading=want;
-  fetch(`avatar-${want}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{AV.packs[want]=j;if(avatarWant()===want)adoptAvatar(j,want);}).catch(()=>{}).finally(()=>{if(AV.loading===want)AV.loading=null;});
-}
 const VO=Object.assign({on:true,uri:"pack",rate:1,detail:"coach",beeps:true},store.get("mar.voice.v1",{}));
 const saveVO=()=>store.set("mar.voice.v1",VO);
 /* --- built-in coach voices: pre-rendered voice packs (voice-<id>.mp3 + voice-<id>.json, listed in voices.json) played as
        ordinary audio, so they follow AirPlay, Bluetooth and a mirrored TV together with the music. The phone's own voice is
        system speech, which iOS keeps on the handset whatever the audio route. Lines a pack does not know fall through to the
        phone's voice, and so does everything while a pack is still downloading. --- */
-const VP={ok:false,packs:[],loaded:{},cur:null,map:null,el:null,env:null,maxw:1,gap:.12,busy:false,tok:0,unlocked:false,priming:false,loading:null,note:"",miss:[]};
+const VP={ok:false,packs:[],loaded:{},cur:null,map:null,el:null,maxw:1,gap:.12,busy:false,tok:0,unlocked:false,priming:false,loading:null,note:"",miss:[]};
 const vpId=()=>{if(!VP.packs.length)return "";const m=/^pack:(.+)$/.exec(VO.uri||"");if(m&&VP.packs.some(p=>p.id===m[1]))return m[1];return VP.packs[0].id;};   /* the coaches are the only voices: anything else means the first one */
 const vpPack=()=>VP.packs.find(p=>p.id===vpId())||null;
 const vpActive=()=>!!(VP.map&&VP.el&&vpId()&&VP.cur===vpId());
@@ -1360,16 +1183,14 @@ function vpIndex(){                       /* which packs exist; then fetch the c
   fetch("voices.json").then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{
     VP.packs=(Array.isArray(j)?j:j.packs||[]).filter(p=>p&&p.id);VP.ok=VP.packs.length>0;VP.note="";
     if(vpId()){if(VO.uri!=="pack:"+vpId()){VO.uri="pack:"+vpId();saveVO();}vpLoad(vpId());}
-    if(typeof avatarSync==="function")avatarSync();
   }).catch(()=>{VP.ok=false;VP.note="The built-in voices are not available here; they travel with the app on its own site. Using the phone's voice instead.";})
   .finally(vpRefresh);
 }
 function vpSwitch(id){                    /* make a downloaded pack the live one */
   const L=VP.loaded[id];if(!L)return;
   const d=VP.busy?VP.onDone:null;if(VP.el&&VP.el!==L.el)vpStop();
-  VP.map=L.map;VP.maxw=L.maxw;VP.gap=L.gap;VP.el=L.el;VP.env=L.env||null;VP.cur=id;VP.unlocked=false;spc=0;
+  VP.map=L.map;VP.maxw=L.maxw;VP.gap=L.gap;VP.el=L.el;VP.cur=id;VP.unlocked=false;spc=0;
   if(d)d();                               /* a line cut off by the switch counts as finished, so the queue carries on in the new voice */
-  if(typeof avatarSync==="function")avatarSync();
 }
 function vpLoad(id){                      /* fetch a pack's map and audio (the whole file, so every seek is local and exact), once */
   if(!id)return;
@@ -1380,8 +1201,7 @@ function vpLoad(id){                      /* fetch a pack's map and audio (the w
   fetch(`voice-${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{map=j;return fetch(`voice-${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob();});})
   .then(blob=>{
     const el=new Audio(URL.createObjectURL(blob));el.preload="auto";el.setAttribute("playsinline","");
-    let env=null;if(map.env&&map.env.b64){try{const s=atob(map.env.b64),d=new Uint8Array(s.length);for(let i=0;i<s.length;i++)d[i]=s.charCodeAt(i);env={rate:map.env.rate||25,n:map.env.n||d.length*2,data:d};}catch(e){}}
-    VP.loaded[id]={map:map.map,gap:map.gap||.12,maxw:Object.keys(map.map).reduce((m,k)=>Math.max(m,k.split(" ").length),1),el,env};
+    VP.loaded[id]={map:map.map,gap:map.gap||.12,maxw:Object.keys(map.map).reduce((m,k)=>Math.max(m,k.split(" ").length),1),el};
     if(vpId()===id)vpSwitch(id);
   }).catch(()=>{VP.note=`The built-in voice "${(vpPack()||{}).name||id}" could not be downloaded. Using the phone's voice until it can.`;})
   .finally(()=>{if(VP.loading===id)VP.loading=null;vpRefresh();});
@@ -1700,9 +1520,7 @@ voOn.checked=VO.on;voDetail.value=VO.detail;voRate.value=VO.rate;voBeeps.checked
 function voSync(){const off=!synth&&!VP.ok;[voOn,voVoice,voDetail,voRate,$("#vo-test")].forEach(el=>{el.disabled=off||(el!==voOn&&!VO.on);});
   const pb=$("#pl-voice");pb.setAttribute("aria-pressed",String(voiceOn()));pb.disabled=!synth&&!VP.ok;pb.textContent=voiceOn()?"Voice on":"Voice off";sumRT();}
 voOn.addEventListener("change",()=>{VO.on=voOn.checked;if(!VO.on)hush();else voDead=false;saveVO();voSync();});
-voVoice.addEventListener("change",()=>{VO.uri=voVoice.value;spc=0;saveVO();if(vpId()){vpLoad(vpId());vpUnlock();}voNote();voSync();avatarSync();});
-{const s=$("#av-sel");if(s){s.value=AV.want;s.addEventListener("change",()=>{AV.want=s.value;store.set("mar.avatar.v1",AV.want);avatarSync();});}}
-{const c=$("#nat-on");if(c){c.checked=!!NAT.on;c.addEventListener("change",()=>{NAT.on=c.checked;store.set("mar.natural.v1",NAT.on);dirtyAll();});}}
+voVoice.addEventListener("change",()=>{VO.uri=voVoice.value;spc=0;saveVO();if(vpId()){vpLoad(vpId());vpUnlock();}voNote();voSync();});
 voVoice.addEventListener("focus",()=>{if(synth&&!voices.length)fillVoices();});
 voDetail.addEventListener("change",()=>{VO.detail=voDetail.value;saveVO();sumRT();});
 voRate.addEventListener("input",()=>{VO.rate=+voRate.value;spc=0;saveVO();sumRT();});
@@ -2396,7 +2214,7 @@ function applyPose(ex,P,u,place){
   worldBasis();
   if(place&&ex.pin==="hipsH"){
     root.getWorldPosition(pp);
-    t1.copy(ANCH).addScaledVector(fwdH,P.hx||0).addScaledVector(latH,P.hz||0);t1.y=FLOOR_TOP+(P.hipH!=null?P.hipH:.885)*(ex.handSup?ARMK:HIPK)+(ex.hipAdj||0)+(P.lift||0);
+    t1.copy(ANCH).addScaledVector(fwdH,P.hx||0).addScaledVector(latH,P.hz||0);t1.y=FLOOR_TOP+(P.hipH!=null?P.hipH:.885)+(P.lift||0);
     root.position.add(t1.sub(pp));
   }else if(place&&ex.pinTarget){
     pinPos(ex,pp);t1.copy(ex.pinTarget);if(ex.pinY){const x=clamp(P.pu!=null?P.pu:u,0,1)*4,i=Math.min(3,Math.floor(x));t1.y=lerp(ex.pinY[i],ex.pinY[i+1],x-i);}
@@ -2416,13 +2234,13 @@ function applyPose(ex,P,u,place){
       /* foot:[forward, lift, outward] from the drill's anchor; on: support height (a step); kp: knee pole [forward, outward];
          turn: toes out (deg); heel: toes stay flat while the ankle lifts; toeUp: dorsiflex (deg); point: foot in the air */
       const sg=S.side==="L"?1:-1,fy=Lg.foot[1]||0,on=Lg.on||0,kp=Lg.kp||[1,0];
-      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]*HIPK).addScaledVector(latH,(Lg.foot[2]||0)*sg*HIPK);tgt.y=FLOOR_TOP+on+ANKLE_H+fy+(Lg.toeUp?.042*Math.sin(Lg.toeUp*D):0);
+      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]).addScaledVector(latH,(Lg.foot[2]||0)*sg);tgt.y=FLOOR_TOP+on+ANKLE_H+fy+(Lg.toeUp?.042*Math.sin(Lg.toeUp*D):0);
       const pole=new V().addScaledVector(fwdH,kp[0]).addScaledVector(latH,kp[1]*sg);pole.y+=(kp[2]!=null?kp[2]:.3);   /* kp:[forward, outward, up] */
       const turn=(Lg.turn||0)*sg*D,ff=Lg.fwdW?vec(Lg.fwdW,new V()):new V().copy(fwdH).multiplyScalar(Math.cos(turn)).addScaledVector(latH,Math.sin(turn));
       if(Lg.heel&&Lg.pitch==null&&Lg.pitchFrom==null){
         /* a heel raise pivots on the ball of the foot: as the foot pitches, the ankle moves forward so the toe joint stays put on the floor */
         const p0=Math.asin(clamp((TOE_H-ANKLE_H)/S.fl,-1,1)),p1=Math.max(Math.asin(clamp((TOE_H+.05*fy-ANKLE_H-fy)/S.fl,-1,1)),-62*D);
-        tgt.addScaledVector(ff,S.fl*(Math.cos(p0)-Math.cos(p1)));{const yS=FLOOR_TOP+(Lg.on||0)+TOE_H+.05*fy-S.fl*Math.sin(p1),pkw=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0),w=P.lift>0?1:Math.max(clamp((fy-.09)/.05,0,1),pkw);if(yS<tgt.y)tgt.y=yS+(tgt.y-yS)*w;}   /* on the ground the toe joint keeps its floor height: a toe-stand lowers the ankle instead of floating the toes; in the air (lift) the foot hangs */
+        tgt.addScaledVector(ff,S.fl*(Math.cos(p0)-Math.cos(p1)));
       }
       limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.03);
       /* point: true/false or a 0..1 weight; the pointed direction (along the shin, eased forward) is blended with the
@@ -2448,7 +2266,7 @@ function applyPose(ex,P,u,place){
     }
     if(Lg.plant){
       root.getWorldPosition(t1);
-      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,new V(t1.x+Lg.plant[0]*HIPK,FLOOR_TOP+ANKLE_H+.012,hip.z*1.3),new V(0,1,0));
+      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,new V(t1.x+Lg.plant[0],FLOOR_TOP+ANKLE_H+.012,hip.z*1.3),new V(0,1,0));
       outv.set(0,0,0);aim(S.foot,S.toe,dirp(FOOT_PITCH,0,outv,dv));
     }else{
       const L=S.k1+S.k2,phi=-Math.asin(clamp((hip.y-FLOOR_TOP-Lg.floor)/L,-1,1))/D;outv.set(0,0,0);
@@ -2468,14 +2286,14 @@ function applyPose(ex,P,u,place){
       target=t1.clone().addScaledVector(FA,Ar.front[0]).addScaledVector(FU,Ar.front[1]).addScaledVector(FL,Ar.front[2]);
       const fp=Ar.pole||[0,-1.2,1];pole=new V().addScaledVector(cAnt,fp[0]).addScaledVector(cUp,fp[1]).addScaledVector(out,fp[2]);}
     else if(Ar.ikA&&!Ar.toAnkle){                           /* anchor-relative: [forward, height above the floor, outward] */
-      target=new V().copy(ANCH).addScaledVector(fwdH,Ar.ikA[0]*HIPK).addScaledVector(latH,(Ar.ikA[2]||0)*sg*HIPWK);target.y=FLOOR_TOP+Ar.ikA[1];
+      target=new V().copy(ANCH).addScaledVector(fwdH,Ar.ikA[0]).addScaledVector(latH,(Ar.ikA[2]||0)*sg);target.y=FLOOR_TOP+Ar.ikA[1];
       const kp=Ar.pole||[.2,-1,.7];pole=new V().addScaledVector(fwdH,kp[0]).addScaledVector(latH,kp[2]*sg);pole.y+=kp[1];}
     else if(Ar.hips){root.getWorldPosition(t1);
-      target=t1.clone().addScaledVector(out,.235*HIPWK).addScaledVector(cAnt,.065).addScaledVector(cUp,.085);pole=out.clone().addScaledVector(cUp,-.3).addScaledVector(cAnt,-.6);}
+      target=t1.clone().addScaledVector(out,.235).addScaledVector(cAnt,.065).addScaledVector(cUp,.085);pole=out.clone().addScaledVector(cUp,-.3).addScaledVector(cAnt,-.6);}
     else if(Ar.toAnkle){const O=SL[Ar.toAnkle==="same"?S.side:(S.side==="L"?"R":"L")],off=Ar.off||[0,.05,0];
       O[Ar.at||"toe"].getWorldPosition(t1);target=t1.clone().addScaledVector(fwdH,off[0]).addScaledVector(out,off[2]);target.y+=off[1];
       pole=out.clone().multiplyScalar(.4).addScaledVector(cAnt,.9);
-      if(Ar.ikA){const k=Ar.k==null?1:clamp(Ar.k,0,1),fl=new V().copy(ANCH).addScaledVector(fwdH,Ar.ikA[0]*HIPK).addScaledVector(latH,(Ar.ikA[2]||0)*sg*HIPWK);fl.y=FLOOR_TOP+Ar.ikA[1];
+      if(Ar.ikA){const k=Ar.k==null?1:clamp(Ar.k,0,1),fl=new V().copy(ANCH).addScaledVector(fwdH,Ar.ikA[0]).addScaledVector(latH,(Ar.ikA[2]||0)*sg);fl.y=FLOOR_TOP+Ar.ikA[1];
         target.lerp(fl,1-k);const kp=Ar.pole||[.2,-1,.7],fp=new V().addScaledVector(fwdH,kp[0]).addScaledVector(latH,kp[2]*sg);fp.y+=kp[1];pole.lerp(fp,1-k);
         target.y=Math.max(target.y,FLOOR_TOP+.04);}}
     else if(Ar.tap!==undefined){const k=Ar.tap,far=SL[S.side==="L"?"R":"L"].ua.getWorldPosition(new V());
@@ -2486,7 +2304,6 @@ function applyPose(ex,P,u,place){
       const wristB=knuckle.addScaledVector(hdir,-S.hl);
       target=sh.clone().add(new V(0,-(S.l1+S.l2)*.994,0)).lerp(wristB,k);target.y+=.05*Math.sin(Math.PI*k);
       pole=out.clone().multiplyScalar(.8).addScaledVector(cAnt,.7).addScaledVector(cUp,-.2);}
-    if(target.y<CAL_ARM.minY)CAL_ARM.minY=target.y;
     limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,target,pole,Ar.toAnkle?.05:Ar.ik?.015:Ar.ikA?.025:Ar.tap!==undefined?.05:.035);
     if(Ar.ik&&Ar.hand==="flat"){wv.set(Ar.fdir[0],Ar.fdir[1],Ar.fdir[2]*(S.side===near?1:-1));flatHand(S,wv);}
     else if(Ar.ikA&&!Ar.toAnkle&&Ar.hand==="flat"){const tn=(Ar.turn||0)*sg*D;wv.copy(fwdH).multiplyScalar(Math.cos(tn)).addScaledVector(latH,Math.sin(tn));flatHand(S,wv);}
@@ -2584,13 +2401,7 @@ function lowest(filter){
 const RX={hand:/Hand|Finger/,forearm:/Forearm|Hand|Finger/,foot:/Foot|Toe/,leg:/Thigh|Calf|Foot|Toe/,arm:/arm|hand|finger|clavicle/i};
 function calibrate(ex){
   ex.cal=true;ex.tilt=0;ex.pinTarget=null;ex.pinY=null;
-  const usesRep=/rep/.test(ex.pose.toString().slice(0,60)),reps=usesRep?[0,1]:[0],NS=32;
-  const sweep=f=>{for(const rep of reps)for(let k=0;k<NS;k++){const t=(k+.5)/NS,d=drive(ex,t);applyPose(ex,ex.pose(d.u,d.seg,t,rep),d.u,true);scene.updateMatrixWorld(true);f();}};
-  if(ex.pin==="hipsH"){
-    ex.hipAdj=0;ex.handSup=false;CAL_ARM.minY=1e9;sweep(()=>{});ex.handSup=CAL_ARM.minY<FLOOR_TOP+.09;CAL_ARM.minY=1e9;   /* hands reach for the floor at some point */
-    let bodyMin=1e9;sweep(()=>{bodyMin=Math.min(bodyMin,lowest(n=>!/Foot|Toe/.test(n)).y-FLOOR_TOP);});
-    if(bodyMin<-.003)ex.hipAdj=-bodyMin;
-    return;}
+  if(ex.pin==="hipsH")return;
   const poseAt=t=>{const d=drive(ex,t);applyPose(ex,ex.pose(d.u,d.seg,t),d.u,false);};
   if(ex.tiltCal)for(let i=0;i<4;i++){
     poseAt(0);const a=lowest(n=>RX[ex.tiltCal[0]].test(n)),b=lowest(n=>RX[ex.tiltCal[1]].test(n));
@@ -2603,8 +2414,6 @@ function calibrate(ex){
   const si=ex.calSeg||0,t0=ex.segs.slice(0,si).reduce((a,x)=>a+x.d,0)/ex.total,d0=ex.segs[si].d/ex.total,ts=ex.cal2?[0,.25,.5,.75,1].map(u=>t0+(u>=1?d0-1e-4:d0*Math.acos(1-2*u)/Math.PI)):[0];
   const ys=(ex.calAvg?[.06,.19,.31,.44,.56,.69,.81,.94]:ts).map(t=>{poseAt(t);return pinPos(ex,new V()).y-lowest(filt).y+FLOOR_TOP;});
   ex.pinTarget=new V(ex.px,ex.calAvg?ys.reduce((a,b)=>a+b,0)/ys.length:ys[0],0);if(ex.cal2)ex.pinY=ys;
-  if(AV.cur!=="male"){let bodyMin=1e9;sweep(()=>{bodyMin=Math.min(bodyMin,lowest(filt).y-FLOOR_TOP);});   /* another figure: nothing the calibration watches may sink below the floor */
-    if(bodyMin<-.003){ex.pinTarget.y-=bodyMin;if(ex.pinY)ex.pinY=ex.pinY.map(y=>y-bodyMin);}}
 }
 
 /* ---------------------------------------------------------------- views */
@@ -2665,9 +2474,8 @@ function renderView(v){
   if(v.canvas.width<4||v.dialog)fit(v);
   const ex=v.ex,w=v.canvas.width,h=v.canvas.height;if(w<4||h<4)return;
   if(!ex.cal)calibrate(ex);
-  const nat=natOf(v),Tl=v.clock!=null?v.clock:T,t=(Tl%ex.total)/ex.total,d=drive(ex,t,nat);let P=ex.pose(d.u,d.seg,t,Math.floor(Tl/ex.total));
-  if(nat)P=naturalize(ex,P,d,t,Tl,v);
-  applyPose(ex,P,d.u,true);if(nat&&NAT.head)headLead(v,P,Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
+  const Tl=v.clock!=null?v.clock:T,t=(Tl%ex.total)/ex.total,d=drive(ex,t),P=ex.pose(d.u,d.seg,t,Math.floor(Tl/ex.total));
+  applyPose(ex,P,d.u,true);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
   const bar=ex.prop==="bar";rig.visible=bar;mat.visible=!bar;
   const asp=w/h,c=ex.cam,az=v.az*D,el=v.el*D;let widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1);
   if(v.dialog){if(!ex.box)boundsOf(ex);widen=Math.max(.8,fitDist(ex,c,asp,az,el)/c.d);}
@@ -2713,37 +2521,6 @@ function loop(now){
 }
 
 const keyView=makeView(keyEl,EX[HERO]);keyView.sway=true;
-
-/* ---------------------------------------------------------------- motion lab: the same drill twice, one view with the natural layers */
-(function(){
-  const lab=$("#lab");if(!lab)return;
-  const PICK=["Squat to Handstand Clap","Squat Side Walk","Side Lunge","Kneeling Lunge Heel Raise","Plie Squat Bicep Curl","Single Leg Deadlift Knee Drive","Low Lateral Squat Transfer","Elevated Lunge Tap Back and Side","Plank Toe Reach","Single Leg Pogos"];
-  const idx=PICK.map(n=>EX.findIndex(e=>e.name===n)).filter(i=>i>=0);
-  const stA=$("#lab-a"),stB=$("#lab-b");stA.innerHTML=stageHTML(EX[idx[0]],true);stB.innerHTML=stageHTML(EX[idx[0]],true);
-  const vA=makeView(stA,EX[idx[0]]),vB=makeView(stB,EX[idx[0]]);vB.natural=true;
-  [vA,vB].forEach(v=>{v.az=VIEWS.home[0]+8;v.el=12;v.zoom=.66;});
-  const chips=$("#lab-chips");
-  idx.forEach((i,k)=>{const b=document.createElement("button");b.type="button";b.textContent=EX[i].name;b.addEventListener("click",()=>{[vA,vB].forEach(v=>{v.zoom=.66;v.dirty=true;});});b.setAttribute("aria-pressed",k===0?"true":"false");
-    b.addEventListener("click",()=>{[...chips.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
-      for(const [v,st] of [[vA,stA],[vB,stB]]){v.ex=EX[i];setTempoStrip(v,st,EX[i]);v.natPrev=null;v.natShift=0;v.dirty=true;}});
-    chips.appendChild(b);});
-  lab.querySelectorAll("[data-nat]").forEach(c=>c.addEventListener("change",()=>{NAT[c.dataset.nat]=c.checked;vB.dirty=true;}));
-  lab.querySelectorAll("[data-face]").forEach(c=>c.addEventListener("change",()=>{if(c.dataset.face==="eyes"){FACE.blink=FACE.gaze=FACE.brows=c.checked;}else FACE.talk=c.checked;vB.dirty=true;}));
-  $("#lab-fig").addEventListener("click",e=>{AV.want=AV.want==="female"?"male":"female";e.target.textContent=AV.want==="female"?"Man":"Woman";avatarSync();});
-  const LINES=["This is your coach. Let's get after it!","Sit back and down into a full squat with the chest up and the heels down.","Yes! That's the tempo.","Three more!","Two more!","Last one!","Crushed it!"];
-  $("#lab-say").addEventListener("click",()=>{voDead=false;vpUnlock();if(!vpActive()){if(VP.ok)vpUse(vpId());$("#lab-say").textContent=VP.ok?"Loading the voice…":"No voice pack here";setTimeout(()=>{$("#lab-say").textContent="Say a line";},2500);if(!vpActive())return;}
-    speak(LINES,{flush:true});});
-  let slow=false;$("#lab-slow").addEventListener("click",e=>{slow=!slow;speed=slow?.5:1;e.target.textContent=slow?"Full speed":"Half speed";});
-  $("#lab-play").addEventListener("click",e=>{setPlaying(!playing);e.target.textContent=playing?"Pause":"Play";[vA,vB].forEach(v=>v.dirty=true);});
-  const main=document.querySelector("main"),nav=document.querySelector("nav.tabs");
-  function open(){lab.hidden=false;if(main)main.hidden=true;if(nav)nav.hidden=true;[vA,vB].forEach(v=>{v.vis=true;v.dirty=true;});dirtyAll();}
-  function close(){lab.hidden=true;if(main)main.hidden=false;if(nav)nav.hidden=false;speed=1;dirtyAll();}
-  $("#lab-close").addEventListener("click",close);
-  window.openMotionLab=open;
-  if(window.MOTION_LAB||location.hash==="#motion")open();
-  window.addEventListener("hashchange",()=>{if(location.hash==="#motion")open();});
-})();
-
 const plateViews=plateEls.map((el,i)=>makeView(el,EX[i]));
 const dlg=$("#focus"),focusView=makeView(fxStage,EX[0]);focusView.dialog=dlg;
 const playerView=makeView(plStage,EX[0]);playerView.dialog=pdlg;playerView.clock=0;playerView.zoom=playerView.homeZoom=.86;
@@ -2789,20 +2566,12 @@ document.addEventListener("click",e=>{
 
 /* ---------------------------------------------------------------- load the model */
 function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
-
-function adoptAvatar(A,id){
-const first=!ready;
-new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
-  if(curModel){scene.remove(curModel);curModel.traverse(o=>{if(o.isSkinnedMesh){o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();if(o.material&&o.material.normalMap)o.material.normalMap.dispose();o.material.dispose();}});
-    for(const k in bone)delete bone[k];rest.length=0;meshes.length=0;restMap.clear();for(const k in SL)delete SL[k];SIDES=[];if(typeof FB!=="undefined")FB=null;
-    EX.forEach(e=>{e.cal=false;e.box=null;});}
-  const model=g.scene;curModel=model;scene.add(model);
-  const mBody=skinMat(A.body,A.bodyN,true),mHead=skinMat(A.head,A.headN,false),mHair=A.hair?hairMat(A.hair):null;
+new THREE.GLTFLoader().parse(b64buf(ASSETS.glb),"",g=>{
+  const model=g.scene;scene.add(model);
+  const mBody=skinMat(ASSETS.body,ASSETS.bodyN,true),mHead=skinMat(ASSETS.head,ASSETS.headN,false);
   model.traverse(o=>{
     if(o.name)bone[o.name]=o;
-    if(o.isSkinnedMesh){o.frustumCulled=false;
-      if(/opacity|hair/i.test(o.material.name)){if(mHair){o.material=mHair;o.castShadow=false;}else o.visible=false;}   /* hair and lashes: cut-out alpha, no shadow */
-      else{meshes.push(o);o.castShadow=true;o.material=/head/i.test(o.material.name)?mHead:mBody;}}
+    if(o.isSkinnedMesh){meshes.push(o);o.frustumCulled=false;o.castShadow=true;o.material=/head/i.test(o.material.name)?mHead:mBody;}
   });
   const B=n=>{const b=bone[n.replace(/ /g,"_")]||bone[n];if(!b)throw new Error("missing bone "+n);return b;};
   root=B("Bip01");sp1=B("Bip01 Spine1");sp2=B("Bip01 Spine2");neck=B("Bip01 Neck");head=B("Bip01 Head");
@@ -2851,21 +2620,12 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
     m.geometry.setAttribute("aReg",new THREE.BufferAttribute(w,4));m.geometry.setAttribute("aReg2",new THREE.BufferAttribute(w2,4));m.userData.dom=dom;
   }
   ANKLE_H=footW.y-minY;TOE_H=toeW.y-minY;
-  const legLen=SIDES[0].k1+SIDES[0].k2+ANKLE_H;if(!LEG0)LEG0=legLen;HIPK=legLen/LEG0;   /* hip heights in the drills are written for the first figure */
-  const armLen=SIDES[0].l1+SIDES[0].l2;if(!ARM0)ARM0=armLen;ARMK=armLen/ARM0;
-  {const hy=root.getWorldPosition(new V()).y;let hw=0;const p=new V();                     /* hip width: hands on the hips and beside the legs sit further out on a wider figure */
-    for(const m of meshes){const pos=m.geometry.attributes.position,dom=m.userData.dom;for(let i=0;i<pos.count;i++){if(!/Pelvis|Thigh|Spine$/.test(dom[i]))continue;p.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);if(Math.abs(p.y-hy)<.06)hw=Math.max(hw,Math.abs(p.x),Math.abs(p.z));}}
-    if(!HIPW0)HIPW0=hw;HIPWK=Math.max(1,hw/HIPW0);}
-  AV.cur=id;
-  if(!first){dirtyAll();return;}
   document.querySelectorAll(".stage").forEach(s=>s.classList.add("ready"));
   ready=true;dirtyAll();
   window.absPlates={renderAll(){views.forEach(v=>{if(!v.dialog||v.dialog.open)renderView(v);});},seek(s){T=s;dirtyAll();},pause(){setPlaying(false);},play(){setPlaying(true);},
-    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
+    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
     info(){return {tilt:EX.map(e=>+(e.tilt||0).toFixed(1)),ankle:+ANKLE_H.toFixed(3),pitch:+FOOT_PITCH.toFixed(1),legs:[SIDES[0].k1,SIDES[0].k2,SIDES[0].l1,SIDES[0].l2].map(x=>+x.toFixed(3))};}};
-},err=>{if(first)fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
-}
-AV.packs.male=ASSETS;adoptAvatar(ASSETS,"male");
+},err=>{fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
 requestAnimationFrame(loop);
 })();
 </script>
