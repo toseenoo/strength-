@@ -595,13 +595,14 @@ dialog#player{width:min(1180px,96vw)}
   <div class="pl-veil" id="pl-veil" hidden></div>
   <div class="pl-sheet" id="pl-tv" hidden>
     <h4>On a TV</h4>
-    <p>A web page cannot start AirPlay or casting by itself, so mirror the whole screen, then go full screen here. The coach's voice and the music travel with it.</p>
+    <p>A web page cannot start AirPlay or casting by itself, so mirror the whole screen, then go full screen here. The music travels with it; the phone's own voice does not (iOS keeps system speech on the handset), so switch the coach to a built-in voice, which plays as audio.</p>
+    <p class="rt-note" id="tv-voice-note"></p>
     <ul>
       <li><b>iPhone or iPad</b> — Control Center → Screen Mirroring → your Apple TV or AirPlay TV.</li>
       <li><b>Mac</b> — Control Center → Screen Mirroring, or the AirPlay icon in Safari's address bar.</li>
       <li><b>Android or Chrome</b> — the browser menu → Cast, then pick the TV.</li>
     </ul>
-    <div class="group"><button type="button" id="tv-full" class="primary">Go full screen</button><button type="button" id="tv-close">Close</button></div>
+    <div class="group"><button type="button" id="tv-voice" class="primary">Coach voice on the TV</button><button type="button" id="tv-full">Go full screen</button><button type="button" id="tv-close">Close</button></div>
   </div>
   <div class="pl-ctl">
     <div class="group" role="group" aria-label="Routine playback">
@@ -650,7 +651,7 @@ const GROUPS=[
 ];
 /* ---- pose helpers. Angles for body:true drills are anatomical: 0 = down the body line, 90 = forward, 180 = overhead.
    Legs by IK: {foot:[forward, lift, outward]} from the drill's anchor on the floor. hipH is the hip joint height. */
-const UP=.885;
+const UP=.872;   /* standing hip height with a soft knee: the legs never lock, the feet never lift */
 const ST=o=>Object.assign({s1:90,s2:90,neck:90,hipH:UP,hx:0,hz:0,effort:.5},o);
 const FT=(fwd,lift,out,extra)=>Object.assign({foot:[fwd,lift,out]},extra||{});
 const HANG=hand=>({a:[3,3],lat:7,hand:hand||"gripM"});
@@ -763,7 +764,8 @@ const EX=[
    segs:[SEG(1,"work","Knee up","Front leg takes it",[0,1],"knee"),SEG(.8,"work","Heel up","Breathe out",[0,1],"heel"),SEG(.3,"hold","Top","Hold",[1,1],"heel"),SEG(.8,"return","Heel down","Breathe in",[1,0],"heel"),SEG(.8,"return","Knee down","",[1,0],"knee")],
    props:{db:"goblet"},
    pose:(u,s)=>{const ku=s.p==="knee"?ease(u):1,hu=s.p==="heel"?ease(u):0;
-     return ST({hipH:.5+.065*ku+.07*hu,hx:.03,s1:90,s2:90,neck:88,legL:FT(.38,.085*hu,.14,{heel:true,kp:[1,.1]}),legR:[0,E(-90,-78,ku),E(-8,-12,ku),4,0,"up"],
+     /* the back foot stays tucked on its toes throughout; the knee hovers as the hips rise, and rises further on the heel raise */
+     return ST({hipH:.47+.065*ku+.06*hu,hx:.03,s1:90,s2:90,neck:88,legL:FT(.38,.06*hu,.14,{heel:true,kp:[1,.1]}),legR:FT(-.43,.06,.1,{heel:true,kp:[.8,.1,-1]}),
        armL:{front:[.31,-.01,.035],both:true},armR:{front:[.31,-.01,-.035],both:true},effort:.5+.5*Math.max(ku*.5,hu)});} },
 
  { name:"Banded Leg Circles", say:"Single leg banded leg circles", grp:"b1m", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.5,.2,.8,.4,0,0,0,.3], cam:{x:.1,y:.92,d:5},
@@ -788,7 +790,7 @@ const EX=[
    segs:[SEG(1,"work","Squat","Breathe in",[0,1],"sq"),SEG(.8,"work","Curl up","Breathe out",[0,1],"curl"),SEG(.6,"return","Curl down","",[1,0],"curl"),SEG(1,"return","Stand","Breathe out",[1,0],"sq")],
    props:{db:["L","R"]},
    pose:(u,s)=>{const q=s.p==="sq"?ease(u):1,c=s.p==="curl"?ease(u):0,arm={a:[17,E(17,146,c)],lat:-6,hand:"gripU"};   /* the weights hang between the thighs, just in front */
-     return ST({roll:-90,hipH:E(UP,.58,q),hx:E(0,-.04,q),s1:E(90,84,q),s2:E(90,88,q),neck:90,legL:FT(0,0,.36,{turn:35,kp:[.5,.9]}),legR:FT(0,0,.36,{turn:35,kp:[.5,.9]}),armL:arm,armR:arm,effort:.4+.6*Math.max(q,c)});} },
+     return ST({roll:-90,hipH:E(UP-.03,.58,q),hx:E(0,-.04,q),s1:E(90,84,q),s2:E(90,88,q),neck:90,legL:FT(0,0,.36,{turn:35,kp:[.5,.9]}),legR:FT(0,0,.36,{turn:35,kp:[.5,.9]}),armL:arm,armR:arm,effort:.4+.6*Math.max(q,c)});} },
 
  { name:"Single Leg Squat on Stair", say:"Single leg squat on a stair", grp:"b1w", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.2,0,.8,1,.2,0,0,0], cam:{x:.05,y:.98,d:5.2},
    perSide:true, sides:2, dose:"10–15 reps per leg", tempo:"1.2 s down, 1 s up", rest:"15 s to the next drill", def:[1,10,15],
@@ -959,7 +961,7 @@ const EX=[
    fault:"straightening the knee as you rise, which hands the work to the bigger calf muscle instead.",
    segs:[SEG(1,"work","Heel up","Breathe out",[0,1]),SEG(.5,"hold","Top","Knee stays bent",[1,1]),SEG(1,"return","Heel down","Breathe in",[1,0]),SEG(.3,"rest","Bottom","",[0,0])],
    props:{db:["R"]},
-   pose:u=>{const q=ease(u),h=.09*q;return ST({hipH:.76+h*.95,hx:.05,hz:-.05,s1:88,s2:90,neck:90,legL:FT(0,h,.05,{heel:true,kp:[1,.1]}),legR:[-6,-100,-10,3],armR:{a:[[0,-1,0],[0,-1,0]],hand:"gripM"},armL:HIPS,effort:.5+.5*q});} },
+   pose:u=>{const q=ease(u),h=.055*q;return ST({hipH:.76+h*.95,hx:.05,hz:-.05,s1:88,s2:90,neck:90,legL:FT(0,h,.05,{heel:true,kp:[1,.1]}),legR:[-6,-100,-10,3],armR:{a:[[0,-1,0],[0,-1,0]],hand:"gripM"},armL:HIPS,effort:.5+.5*q});} },
 
  { name:"Hollow Hold Serratus Rotation", say:"Hollow hold serratus rotations", grp:"b2m", kind:"core", level:"ADV", front:1, pin:"hips", px:.16, reg:[1,.5,0,.2,0,.6,0,0], cam:{x:-.05,y:.42,d:3.9},
    perSide:true, dose:"15–25 reps per side", tempo:"0.8 s punch, 0.7 s back", rest:"15 s to the next drill", def:[1,15,15],
@@ -1001,7 +1003,7 @@ const EX=[
    segs:[SEG(1.2,"work","Hinge","Breathe in",[0,1],"hinge"),SEG(.3,"hold","Bottom","Hips square",[1,1],"hinge"),SEG(1,"work","Stand","Breathe out",[1,0],"up"),SEG(.6,"work","Drive the knee","Balance",[0,1],"drive"),SEG(.5,"return","Lower","",[1,0],"lower")],
    props:{db:["L"]},
    pose:(u,s)=>{const q=ease(u),h=(s.p==="hinge"||s.p==="up")?q:0,k=(s.p==="drive"||s.p==="lower")?q:0;
-     return ST({hipH:E(UP+.01,.82,h),hx:E(0,-.12,h),hz:-.05,s1:E(90,20,h),s2:E(90,26,h),neck:E(90,44,h),legR:FT(0,0,0,{kp:[1,.1]}),legL:[E(3,-5,h)-12*bump(h)+95*k,E(-2,-5,h)-12*bump(h)+8*k,[E(E(.8,-1,h),.6,k),E(E(-.5,-.1,h),-.8,k),0],3,0,"down"],
+     return ST({hipH:E(UP-.005,.82,h),hx:E(0,-.12,h),hz:-.05,s1:E(90,20,h),s2:E(90,26,h),neck:E(90,44,h),legR:FT(0,0,0,{kp:[1,.1]}),legL:[E(3,-5,h)-12*bump(h)+95*k,E(-24,-5,h)-12*bump(h)+8*k,[E(E(.8,-1,h),.6,k),E(E(-.5,-.1,h),-.8,k),0],3,0,"down"],
        armL:{a:[[0,-1,0],[0,-1,0]],hand:"gripM"},armR:HIPS,effort:.5+.5*Math.max(h,k)});} },
 
  { name:"Leaning Toe Raises", say:"Leaning toe raises", grp:"b2w", kind:"strength", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[0,0,0,.2,1,0,0,0], cam:{x:-.05,y:.95,d:5.2},
@@ -1065,9 +1067,9 @@ const EX=[
           "Set them down, sit tall, and swing back. Use the hands less as you get stronger."],
    fault:"leaning the trunk away to make the switch. The hips rotate, the chest stays facing forward.",
    segs:[SEG(1.2,"work","Switch","Knees across",[0,1],"toL"),SEG(1.2,"work","Switch back","Knees across",[1,0],"toL")],
-   pose:u=>{const q=ease(u),p=q,el=50*bump(p),sh=-38*bump(p),H={ikA:[-.3,.05,.34],hand:"flat",turn:180,pole:[-.5,1,.6]};
+   pose:u=>{const q=ease(u),p=q,el=42*bump(p),sh=-34*bump(p),H={ikA:[-.3,.05,.34],hand:"flat",turn:180,pole:[-.5,1,.6]};
      /* the knees come up and the shins hang toward the floor, so the feet sweep round the outside of the body instead of through it */
-     return ST({roll:-90,hipH:.15,hx:0,s1:94,s2:92,neck:90,legL:{dir:[[E(45,90,p),el],[E(-45,180,p),sh]]},legR:{dir:[[E(-90,-45,p),el],[E(180,405,p),sh]]},armL:H,armR:H,effort:.5+.4*bump(p)});} },
+     return ST({roll:-90,hipH:.115-.025*bump(p),hx:0,s1:94,s2:92,neck:90,legL:{dir:[[E(45,90,p),el+E(-5,-2.6,p)],[E(-45,180,p),sh+E(-3,4.3,p)]]},legR:{dir:[[E(-90,-45,p),el+E(-2.6,-5,p)],[E(180,405,p),sh+E(4.3,-3,p)]]},armL:H,armR:H,effort:.5+.4*bump(p)});} },
 
  { name:"Candlesticks", say:"Candlesticks", grp:"b2w", kind:"core", level:"INT", front:1, pin:"neck", px:-.46, calSkipArms:true, reg:[1,.2,.3,0,0,.2,0,0], cam:{x:-.1,y:.74,d:5},
    dose:"15–25 reps, or 10–15 per leg", tempo:"0.8 s legs up, 1 s hips up, 1.2 s roll down", rest:"15 s to the next drill", def:[1,15,15],
@@ -1149,29 +1151,130 @@ const saveRT=()=>store.set("mar.routine.v1",RT);
 const synth=("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window)?window.speechSynthesis:null;
 const VO=Object.assign({on:true,uri:"",rate:1,detail:"coach",beeps:true},store.get("mar.voice.v1",{}));
 const saveVO=()=>store.set("mar.voice.v1",VO);
+/* --- built-in coach voices: pre-rendered voice packs (voice-<id>.mp3 + voice-<id>.json, listed in voices.json) played as
+       ordinary audio, so they follow AirPlay, Bluetooth and a mirrored TV together with the music. The phone's own voice is
+       system speech, which iOS keeps on the handset whatever the audio route. Lines a pack does not know fall through to the
+       phone's voice, and so does everything while a pack is still downloading. --- */
+const VP={ok:false,packs:[],loaded:{},cur:null,map:null,el:null,maxw:1,gap:.12,busy:false,tok:0,unlocked:false,priming:false,loading:null,note:"",miss:[]};
+const vpId=()=>{const u=VO.uri||"";if(!/^pack(:|$)/.test(u))return "";const id=u.split(":")[1];if(id&&VP.packs.some(p=>p.id===id))return id;return VP.packs.length?VP.packs[0].id:"";};
+const vpPack=()=>VP.packs.find(p=>p.id===vpId())||null;
+const vpActive=()=>!!(VP.map&&VP.el&&vpId()&&VP.cur===vpId());
+const vpNorm=t=>t.replace(/(\d)\s?s\b/g,"$1 seconds").replace(/(\d)\s?cm\b/g,"$1 centimetres").replace(/°/g," degrees").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+function vpNum(x){                        /* a number the pack has no clip for, said in hundreds: 450 = "400" "50" */
+  const n=+x;if(!/^\d+$/.test(x)||VP.map[x]||n>9999)return null;
+  const out=[];let r=n;const th=Math.floor(r/1000);r-=th*1000;
+  if(th===1)out.push("1000");else if(th>1)out.push(String(th),"thousand");
+  const h=Math.floor(r/100);r-=h*100;if(h)out.push(String(h*100));
+  if(r||!out.length)out.push(String(r));
+  return out;
+}
+function vpSegs(t){                       /* greedy longest match over the pack's phrases; null when a word is not in the pack */
+  if(!VP.map)return null;
+  const w=vpNorm(t).split(" ").filter(Boolean).flatMap(x=>vpNum(x)||[x]),out=[];let i=0;
+  while(i<w.length){let hit=null;
+    for(let n=Math.min(VP.maxw,w.length-i);n>=1;n--){const k=w.slice(i,i+n).join(" ");if(VP.map[k]){hit=[VP.map[k],n];break;}}
+    if(!hit){if(VP.miss.length<40)VP.miss.push(t);return null;}
+    out.push(hit[0]);i+=hit[1];}
+  return out;
+}
+function vpDur(t){const s=vpSegs(t);if(!s)return null;return (s.reduce((a,x)=>a+x[1],0)+VP.gap*Math.max(0,s.length-1))/(VO.rate||1)+.2;}
+function vpRefresh(){fillVoices();voNote();voSync();if(VP.sync)VP.sync();}
+function vpIndex(){                       /* which packs exist; then fetch the chosen one */
+  if(location.protocol==="file:")return;
+  fetch("voices.json").then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{
+    VP.packs=(Array.isArray(j)?j:j.packs||[]).filter(p=>p&&p.id);VP.ok=VP.packs.length>0;VP.note="";
+    if(vpId())vpLoad(vpId());
+  }).catch(()=>{VP.ok=false;VP.note="The built-in voices are not available here; they travel with the app on its own site. Using the phone's voice instead.";})
+  .finally(vpRefresh);
+}
+function vpSwitch(id){                    /* make a downloaded pack the live one */
+  const L=VP.loaded[id];if(!L)return;
+  if(VP.el&&VP.el!==L.el){vpStop();}
+  VP.map=L.map;VP.maxw=L.maxw;VP.gap=L.gap;VP.el=L.el;VP.cur=id;VP.unlocked=false;spc=0;
+}
+function vpLoad(id){                      /* fetch a pack's map and audio (the whole file, so every seek is local and exact), once */
+  if(!id)return;
+  if(VP.loaded[id]){if(VP.cur!==id)vpSwitch(id);vpRefresh();return;}
+  if(VP.loading===id)return;
+  VP.loading=id;vpRefresh();
+  let map;
+  fetch(`voice-${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{map=j;return fetch(`voice-${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob();});})
+  .then(blob=>{
+    const el=new Audio(URL.createObjectURL(blob));el.preload="auto";el.setAttribute("playsinline","");
+    VP.loaded[id]={map:map.map,gap:map.gap||.12,maxw:Object.keys(map.map).reduce((m,k)=>Math.max(m,k.split(" ").length),1),el};
+    if(vpId()===id)vpSwitch(id);
+  }).catch(()=>{VP.note=`The built-in voice "${(vpPack()||{}).name||id}" could not be downloaded. Using the phone's voice until it can.`;})
+  .finally(()=>{if(VP.loading===id)VP.loading=null;vpRefresh();});
+}
+function vpUse(id){                       /* choose a built-in voice (settings or the TV card) */
+  id=id||(VP.packs[0]&&VP.packs[0].id);if(!id)return;
+  VO.uri="pack:"+id;saveVO();vpLoad(id);vpUnlock();vpRefresh();
+}
+function vpUnlock(){                      /* iOS lets audio start only inside a tap: prime the element while the tap is live (the file opens with a second of silence) */
+  if(!VP.el||VP.unlocked||VP.busy)return;
+  VP.unlocked=true;VP.priming=true;       /* a play() inside the tap lifts the restriction even if it is paused right after; a refusal clears the flag */
+  try{VP.el.currentTime=0;const p=VP.el.play();
+    if(p&&p.then)p.then(()=>{VP.priming=false;if(!VP.busy){VP.el.pause();VP.el.currentTime=0;}}).catch(e=>{VP.priming=false;if(e&&e.name==="NotAllowedError")VP.unlocked=false;});
+    else VP.priming=false;
+  }catch(e){VP.priming=false;}
+}
+function vpStop(){VP.tok++;VP.busy=false;if(VP.el&&!VP.priming){try{VP.el.pause();}catch(e){}}}
+function vpSpeak(segs,rate,onStart,onDone,onFail){
+  const el=VP.el,tok=++VP.tok;VP.busy=true;let k=0,started=false;
+  rate=rate||1;try{el.playbackRate=rate;}catch(e){}
+  const done=()=>{if(tok!==VP.tok)return;VP.busy=false;onDone();};
+  const next=()=>{
+    if(tok!==VP.tok)return;
+    if(k>=segs.length){done();return;}
+    const s=segs[k][0],end=s+segs[k][1];k++;
+    try{el.currentTime=s;}catch(e){}
+    const p=el.play();if(p&&p.catch)p.catch(()=>{if(tok!==VP.tok)return;VP.busy=false;VP.tok++;VP.unlocked=false;if(k===1&&onFail)onFail();else onDone();});
+    if(!started){started=true;onStart();}
+    const tick=()=>{if(tok!==VP.tok)return;if(el.currentTime>=end-.02||el.ended){el.pause();setTimeout(next,VP.gap*1000/rate);}else setTimeout(tick,15);};
+    setTimeout(tick,15);
+  };
+  next();
+}
+document.addEventListener("pointerdown",()=>{if(vpId())vpUnlock();},{capture:true,passive:true});   /* any tap primes a pack that arrived after the last one */
+vpIndex();
+
 let voices=[],voDead=false,sq=[],sqBusy=false,sqTok=0,sqT1=0,sqT2=0,spc=0;
-const voiceOn=()=>!!(synth&&VO.on&&!voDead);
+const voiceOn=()=>!!(((synth&&!voDead)||vpActive())&&VO.on);
 const speechBusy=()=>voiceOn()&&(sqBusy||sq.length>0);
 function pickVoice(){return voices.find(v=>v.voiceURI===VO.uri)||null;}
 function fillVoices(){
-  if(!synth)return;
-  const all=synth.getVoices()||[],en=all.filter(v=>/^en/i.test(v.lang));
+  const all=synth?(synth.getVoices()||[]):[],en=all.filter(v=>/^en/i.test(v.lang));
   voices=(en.length?en:all).slice().sort((a,b)=>(a.lang+a.name).localeCompare(b.lang+b.name));
   const sel=$("#vo-voice");
-  sel.innerHTML=`<option value="">System default</option>`+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-  sel.value=voices.some(v=>v.voiceURI===VO.uri)?VO.uri:"";
+  sel.innerHTML=VP.packs.map(p=>`<option value="pack:${esc(p.id)}">Coach ${esc(p.name)}${p.desc?" ("+esc(p.desc)+")":""} — built-in, plays on TV</option>`).join("")+`<option value="">${synth?"Phone voice (system default)":"No phone voice here"}</option>`+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+  sel.value=vpId()?"pack:"+vpId():voices.some(v=>v.voiceURI===VO.uri)?VO.uri:"";
 }
 function voNote(){
   const n=$("#vo-note");
-  if(!synth)n.textContent="This browser does not offer speech, so the coach is silent here. Every cue still appears as text, and the beeps still work.";
+  const P=vpPack();
+  if(P&&VP.loading===P.id)n.textContent=`Downloading the built-in voice "${P.name}" (about ${P.mb||15} MB, once; it is kept for offline use). The phone's voice fills in until it arrives.`;
+  else if(P&&VP.cur===P.id)n.textContent=`Built-in coach ${P.name}: the voice plays as audio, so it goes wherever the music goes, including a mirrored TV, AirPlay or Bluetooth. The phone's own voices stay on the handset.`;
+  else if(/^pack/.test(VO.uri||"")&&VP.note)n.textContent=VP.note;
+  else if(/^pack/.test(VO.uri||"")&&P)n.textContent=`Built-in coach ${P.name} is selected and will load shortly.`;
+  else if(!synth)n.textContent="This browser does not offer speech, so the coach is silent here. Every cue still appears as text, and the beeps still work.";
   else if(voDead)n.textContent="The browser accepted the voice request but produced no speech. Cues continue as text and beeps.";
 }
 let musicDuck=()=>{},musicPause=()=>{};   /* set by the music section once the player exists */
-function hush(){const live=sqBusy||sq.length>0||(synth&&(synth.speaking||synth.pending));sq=[];sqBusy=false;sqTok++;clearTimeout(sqT1);clearTimeout(sqT2);
+function hush(){const live=sqBusy||sq.length>0||(synth&&(synth.speaking||synth.pending));sq=[];sqBusy=false;sqTok++;clearTimeout(sqT1);clearTimeout(sqT2);vpStop();
   if(synth&&live){try{synth.cancel();}catch(e){}}return !!live;}
 function pump(){
   if(sqBusy||!sq.length||!voiceOn())return;
   const it=sq.shift(),tok=sqTok;sqBusy=true;
+  const segs=vpActive()?vpSegs(it.t):null;
+  if(segs){let over=false;const fin=()=>{if(over||tok!==sqTok)return;over=true;clearTimeout(sqT2);sqBusy=false;musicDuck(false);if(it.done)it.done();pump();};
+    vpSpeak(segs,VO.rate,()=>{musicDuck(true);if(tok===sqTok&&it.line)it.line(it.t);},fin,
+      ()=>{if(over||tok!==sqTok)return;over=true;clearTimeout(sqT2);synthLine(it,tok);});   /* audio refused (not primed by a tap yet): this line goes to the phone voice */
+    sqT2=setTimeout(()=>{if(tok===sqTok&&!over){vpStop();fin();}},4000+1000*(vpDur(it.t)||3));
+    return;}
+  synthLine(it,tok);
+}
+function synthLine(it,tok){
+  if(!synth||voDead){sqBusy=false;if(it.line)it.line(it.t);if(it.done)it.done();pump();return;}   /* no voice at all: the line shows as a caption */
   const u=new SpeechSynthesisUtterance(it.t.replace(/(\d)\s?s\b/g,"$1 seconds").replace(/(\d)\s?cm\b/g,"$1 centimetres").replace(/°/g," degrees")),v=pickVoice();
   if(v){u.voice=v;u.lang=v.lang;}else u.lang="en-US";
   u.rate=VO.rate;
@@ -1273,20 +1376,20 @@ const CUES={
   watch:["Don't throw the legs up with momentum.","Don't drop the hips on the way down."],feel:["The whole front of the abs on the way down."],tip:["Try one leg at a time if two is too much."]}};
 EX.forEach(e=>{e.coach=CUES[e.name]||{form:[],watch:[],feel:[],tip:[]};});
 const GEN0={
-  early:["Good. That's the tempo.","Nice and controlled.","Good start.","That's it.","Smooth and steady."],
-  mid:["Stay with it.","Looking strong.","Good. Keep that form.","Nice work. Keep going.","You've got this.","Keep the quality high.","Good rhythm."],
-  late:["Almost there.","Finish strong.","Don't rush these last ones.","Hold the form you started with.","This is where it counts.","Stay tight to the end.","Strong finish."],
+  early:["Yes! That's the tempo.","Nice and controlled. Keep that.","Good start! Just like that.","That's it! Smooth and strong.","Beautiful. Own this set."],
+  mid:["Stay with it! Looking strong.","You've got this!","Great rhythm. Keep it rolling.","Quality reps. That's what wins.","Keep driving! Every rep counts.","Strong! Hold that form.","Nice work. Keep going!","That's the stuff!"],
+  late:["Almost there! Finish strong.","Dig in! These last ones matter most.","Big finish! Hold the form.","Nearly done! Stay tight to the end.","This is where it counts. Push through!","Strong finish! Don't rush them.","Last few! Make them perfect."],
   tempo:["Slow on the way down.","Control the lowering.","No momentum. Own every centimetre.","Same speed on every rep."],
   steady:["Find a rhythm you can keep.","Even pace, left and right the same.","Stay smooth."],
   breath:["Breathe out on the effort.","Don't hold your breath.","Exhale fully. It helps the abs switch on."],
   breathHold:["Keep breathing.","Short breaths. Keep the brace.","Breathe behind the brace."],
   recover:["Shake it out and let your breathing settle.","Breathe in through the nose, long breath out.","Relax your neck and shoulders.","Stand up or stretch out if you like."],
-  praise:["Good set.","Nice set.","Well done.","That's a good one.","Solid work."],
+  praise:["Great set!","Crushed it!","That's how it's done!","Excellent work!","Strong set! Well done.","Nice set!","Yes! That's a good one."],
   restTip:["Quality first. A set ends when the form goes, not when the count does.","If that felt easy, slow the lowering down next set.","If your form slipped at the end, that was the limit for today. That's fine."],
-  lastSet:["Last set. Make it your best one.","Final set. Same quality as the first."]};
+  lastSet:["Last set! Make it your best one.","Final set! Same quality as the first. Give it everything.","One more set. Let's finish strong!"]};
 let GEN=GEN0,CO={ptr:{}};
 const isCoach=()=>VO.detail==="coach";
-const estDur=t=>.4+t.length*(spc||.072/VO.rate);                 /* speaking time, used to fit lines between the counts; spc is learned from the real voice */
+const estDur=t=>{if(vpActive()){const d=vpDur(t);if(d!=null)return d;}return .4+t.length*(spc||.072/VO.rate);};                 /* speaking time, used to fit lines between the counts; spc is learned from the real voice */
 function shuffled(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function newSession(){CO={ptr:{}};GEN={};for(const k in GEN0)GEN[k]=shuffled(GEN0[k]);}
 function bankNext(key,arr,fit){
@@ -1413,15 +1516,15 @@ rtTempo.addEventListener("change",()=>{RT.tempo=+rtTempo.value;sumRT();saveRT();
 
 const voOn=$("#vo-on"),voVoice=$("#vo-voice"),voDetail=$("#vo-detail"),voRate=$("#vo-rate"),voBeeps=$("#vo-beeps");
 voOn.checked=VO.on;voDetail.value=VO.detail;voRate.value=VO.rate;voBeeps.checked=VO.beeps;
-function voSync(){const off=!synth;[voOn,voVoice,voDetail,voRate,$("#vo-test")].forEach(el=>{el.disabled=off||(el!==voOn&&!VO.on);});
-  const pb=$("#pl-voice");pb.setAttribute("aria-pressed",String(voiceOn()));pb.disabled=!synth;pb.textContent=voiceOn()?"Voice on":"Voice off";sumRT();}
+function voSync(){const off=!synth&&!VP.ok;[voOn,voVoice,voDetail,voRate,$("#vo-test")].forEach(el=>{el.disabled=off||(el!==voOn&&!VO.on);});
+  const pb=$("#pl-voice");pb.setAttribute("aria-pressed",String(voiceOn()));pb.disabled=!synth&&!VP.ok;pb.textContent=voiceOn()?"Voice on":"Voice off";sumRT();}
 voOn.addEventListener("change",()=>{VO.on=voOn.checked;if(!VO.on)hush();else voDead=false;saveVO();voSync();});
-voVoice.addEventListener("change",()=>{VO.uri=voVoice.value;spc=0;saveVO();});
+voVoice.addEventListener("change",()=>{VO.uri=voVoice.value;spc=0;saveVO();if(vpId()){vpLoad(vpId());vpUnlock();}voNote();voSync();});
 voVoice.addEventListener("focus",()=>{if(synth&&!voices.length)fillVoices();});
 voDetail.addEventListener("change",()=>{VO.detail=voDetail.value;saveVO();sumRT();});
 voRate.addEventListener("input",()=>{VO.rate=+voRate.value;spc=0;saveVO();sumRT();});
 voBeeps.addEventListener("change",()=>{VO.beeps=voBeeps.checked;saveVO();if(VO.beeps)beep(880,140);});
-$("#vo-test").addEventListener("click",()=>{voDead=false;beep(660,120);speak(["This is your coach.","Twelve reps per leg, hips level the whole way. Three, two, one, go."],{flush:true});});
+$("#vo-test").addEventListener("click",()=>{voDead=false;vpUnlock();beep(660,120);speak(["This is your coach. Let's get after it!","Twelve reps per leg, hips level the whole way. Three, two, one, go!"],{flush:true});});
 if(synth){fillVoices();if(synth.addEventListener)synth.addEventListener("voiceschanged",fillVoices);else synth.onvoiceschanged=fillVoices;}
 voNote();
 
@@ -1457,7 +1560,7 @@ function buildBlocks(){
 function makeCues(b){
   const c=[],add=(at,o)=>c.push(Object.assign({at},o)),Dt=VO.detail,tempo=PL.tempo;
   const coach=isCoach();
-  if(b.type==="done"){add(0,{say:coach?["And that's it. Routine complete.",RT.items.reduce((s,x)=>s+x.sets,0)*RT.rounds+" sets done. Good work today.","Walk around and let your breathing settle. Easy run tomorrow."]:"Routine complete.",flush:true,beep:[880,320],cap:"Routine complete."});return c;}
+  if(b.type==="done"){add(0,{say:coach?["And that's it! Routine complete!",RT.items.reduce((s,x)=>s+x.sets,0)*RT.rounds+" sets done. Great work today!","Walk around and let your breathing settle. Easy run tomorrow."]:"Routine complete.",flush:true,beep:[880,320],cap:"Routine complete."});return c;}
   const ex=EX[b.ex],it=b.it,setTxt=`${ex.mode==="hold"?"Hold":"Set"} ${b.set} of ${it.sets}`;
   if(b.type==="ready"){
     if(coach){                                                   /* the countdown waits until the coach has finished talking */
@@ -1489,9 +1592,9 @@ function makeCues(b){
   }else if(b.type==="work"){
     if(ex.mode==="time"||ex.mode==="hold"){
       const lead=ex.mode==="hold"?ex.segs[0].d/tempo:0,end=lead+it.amt;
-      add(0,{say:ex.mode==="hold"?ex.segs[0].n+".":"Go.",flush:true,beep:[990,170],cap:ex.mode==="hold"?ex.segs[0].n+". "+ex.segs[0].c:"Go. "+ex.segs[0].c});
+      add(0,{say:ex.mode==="hold"?ex.segs[0].n+".":"Go!",flush:true,beep:[990,170],cap:ex.mode==="hold"?ex.segs[0].n+". "+ex.segs[0].c:"Go! "+ex.segs[0].c});
       if(ex.mode==="hold")add(lead,{say:"Hold.",cap:ex.segs[1].n+". "+ex.segs[1].c});
-      if(it.amt>=20)add(lead+it.amt/2,{say:"Halfway.",cap:"Halfway. Watch for "+ex.fault});
+      if(it.amt>=20)add(lead+it.amt/2,{say:"Halfway!",cap:"Halfway! Watch for "+ex.fault});
       if(it.amt>=25)add(end-10,{say:"10 seconds."});
       if(it.amt>=6)[3,2,1].forEach(n=>add(end-n,{say:String(n),flush:n===3,beep:[620,110]}));
       if(ex.mode==="hold")add(end,{say:ex.segs[2].n+".",beep:[440,200],cap:ex.segs[2].n+". "+ex.segs[2].c});
@@ -1499,14 +1602,14 @@ function makeCues(b){
     }else if(coach){                                             /* reps: fixed call-outs only; ordinary counts and coaching are fitted live */
       const N=it.amt,cyc=ex.total/tempo,hk=new Set([0]),scripted=b.set===1&&!b.mirror&&N>=4;
       add(.01,{say:"One.",flush:true,beep:[990,170],cap:ex.segs[0].n+". "+ex.segs[0].c});
-      if(N>=8){const hf=Math.floor(N/2);hk.add(hf);add(hf*cyc+.01,{say:"Halfway."});}
+      if(N>=8){const hf=Math.floor(N/2);hk.add(hf);add(hf*cyc+.01,{say:"Halfway!"});}
       if(cyc>=1.1){
-        if(N>=6){hk.add(N-3);add((N-3)*cyc+.01,{say:"Three more."});hk.add(N-2);add((N-2)*cyc+.01,{say:"Two more."});}
-        if(N>=2){hk.add(N-1);add((N-1)*cyc+.01,{say:N>=3?"Last one.":"Two."});}
+        if(N>=6){hk.add(N-3);add((N-3)*cyc+.01,{say:"Three more!"});hk.add(N-2);add((N-2)*cyc+.01,{say:"Two more!"});}
+        if(N>=2){hk.add(N-1);add((N-1)*cyc+.01,{say:N>=3?"Last one!":"Two."});}
       }else if(cyc>=.7){                                           /* quick reps: fewer call-outs so none gets cut off */
-        if(N>=6){hk.add(N-3);add((N-3)*cyc+.01,{say:"Three more."});}
-        if(N>=3){hk.add(N-1);add((N-1)*cyc+.01,{say:"Last one."});}
-      }else if(N>=10){hk.add(N-3);add((N-3)*cyc+.01,{say:"Last three."});}
+        if(N>=6){hk.add(N-3);add((N-3)*cyc+.01,{say:"Three more!"});}
+        if(N>=3){hk.add(N-1);add((N-1)*cyc+.01,{say:"Last one!"});}
+      }else if(N>=10){hk.add(N-3);add((N-3)*cyc+.01,{say:"Last three!"});}
       if(scripted)for(let k=0;k<2;k++){let acc=0,prev="";
         ex.segs.forEach(s=>{const t=k===0?s.n:s.c;if(t&&t!==prev&&s.d/tempo>=.75)add(k*cyc+acc/tempo+.5,{say:t+".",cap:s.n+(s.c?". "+s.c:"")});prev=t;acc+=s.d;});
         if(k===1){hk.add(1);add(cyc+.01,{say:"Two."});}}
@@ -1515,7 +1618,7 @@ function makeCues(b){
       const cyc=ex.total/tempo;
       for(let k=0;k<it.amt;k++){
         const lastRep=k===it.amt-1&&it.amt>=3,half=it.amt>=8&&k===Math.floor(it.amt/2);
-        add(k*cyc+.01,{say:Dt==="names"?null:(lastRep?"Last one.":String(k+1)+(half?". Halfway.":"")),flush:true,beep:k===0?[990,170]:null,
+        add(k*cyc+.01,{say:Dt==="names"?null:(lastRep?"Last one!":String(k+1)+(half?". Halfway!":"")),flush:true,beep:k===0?[990,170]:null,
           cap:k===0?ex.segs[0].n+". "+ex.segs[0].c:half?"Halfway. Watch for "+ex.fault:undefined});
         if(Dt==="full"&&b.set===1&&!b.mirror&&k<2){   /* first rep names the phases, second rep gives the breathing */
           let acc=0,prev="";
@@ -1601,7 +1704,7 @@ let plLast=0,wl=null;
 function plLoop(now){if(!pdlg.open)return;const dt=plLast?Math.min(1,(now-plLast)/1000):0;plLast=now;tick(dt);requestAnimationFrame(plLoop);}   /* real seconds, so a slow device still keeps workout time */
 function startRoutine(){
   if(!RT.items.length)return;
-  voDead=false;hush();if(synth&&!voices.length)fillVoices();newSession();PL.tempo=RT.tempo;PL.blocks=buildBlocks();PL.spent=0;PL.paused=false;PL.running=true;ui.pause.textContent="Pause";
+  voDead=false;hush();vpUnlock();if(synth&&!voices.length)fillVoices();newSession();PL.tempo=RT.tempo;PL.blocks=buildBlocks();PL.spent=0;PL.paused=false;PL.running=true;ui.pause.textContent="Pause";
   Object.keys(shown).forEach(k=>delete shown[k]);
   if(!pdlg.open){if(pdlg.showModal)pdlg.showModal();else pdlg.setAttribute("open","");}
   if(VO.beeps)beep(1,10,.0002);                      /* unlocks audio inside the click */
@@ -1764,6 +1867,18 @@ $("#tv-close").addEventListener("click",()=>tvShow(false));
 tvVeil.addEventListener("click",()=>tvShow(false));
 pdlg.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tvSheet.hidden){e.preventDefault();e.stopPropagation();tvShow(false);}},true);
 pdlg.addEventListener("close",()=>tvShow(false));
+function tvVoiceSync(){
+  if(tvSheet.hidden)return;
+  const P=vpPack(),id=vpId();$("#tv-voice").disabled=!!id;
+  $("#tv-voice-note").textContent=!id?"":VP.loading===id?`Downloading the built-in voice${P?" "+P.name:""} (once, about ${(P&&P.mb)||15} MB). The phone's voice fills in until it arrives; then the coach plays through the same audio route as the music.`
+    :VP.cur===id?`The built-in voice${P?" "+P.name:""} is on: the coach plays through the same audio route as the music.`:(VP.note||"");
+}
+VP.sync=tvVoiceSync;
+$("#tv-voice").addEventListener("click",()=>{
+  if(!VP.ok){$("#tv-voice-note").textContent=VP.note||"The built-in voices are still loading. Try again in a moment.";return;}
+  vpUse(vpId());tvVoiceSync();   /* the line being spoken finishes on the phone; everything after it plays from the pack */
+});
+{const o=new MutationObserver(tvVoiceSync);o.observe(tvSheet,{attributes:true,attributeFilter:["hidden"]});}
 $("#tv-full").addEventListener("click",()=>{tvShow(false);if(!fsEl()&&!pdlg.classList.contains("immersive"))plFull.click();});
 
 /* --- installable app: an install note when the page runs on its own, an offline cache when it is served over https --- */
@@ -2117,17 +2232,22 @@ function applyPose(ex,P,u,place){
     if(Lg.dir){        /* pelvis-frame directions: [azimuth from forward toward the left, elevation] for the thigh and the shin */
       const dd=(az,el)=>dv.set(0,0,0).addScaledVector(Zp,Math.cos(el*D)*Math.cos(az*D)).addScaledVector(Xp,Math.cos(el*D)*Math.sin(az*D)).addScaledVector(Yp,Math.sin(el*D)).normalize();
       aim(S.th,S.calf,dd(Lg.dir[0][0],Lg.dir[0][1]));aim(S.calf,S.foot,dd(Lg.dir[1][0],Lg.dir[1][1]));
-      S.calf.getWorldPosition(t3);S.foot.getWorldPosition(t4);t4.sub(t3);if(Lg.fdir)vec(Lg.fdir,t4);else t4.y=0;if(t4.lengthSq()<1e-6)t4.copy(Zp);dv.copy(t4).normalize();aim(S.foot,S.toe,dv);levelFoot(S,dv);aim(S.toe,S.toeEnd,dv,1);
+      S.calf.getWorldPosition(t3);S.foot.getWorldPosition(t4);t4.sub(t3);if(Lg.fdir)vec(Lg.fdir,t4);else{t4.y=0;if(t4.lengthSq()<1e-6)t4.copy(Zp);t4.normalize();const sq=clamp((ANKLE_H-TOE_H)/S.fl,0,.9);t4.multiplyScalar(Math.sqrt(1-sq*sq));t4.y=-sq;}if(t4.lengthSq()<1e-6)t4.copy(Zp);dv.copy(t4).normalize();aim(S.foot,S.toe,dv);levelFoot(S,dv);aim(S.toe,S.toeEnd,dv,1);
       continue;
     }
     if(Lg.foot&&Lg.floor==null){
       /* foot:[forward, lift, outward] from the drill's anchor; on: support height (a step); kp: knee pole [forward, outward];
          turn: toes out (deg); heel: toes stay flat while the ankle lifts; toeUp: dorsiflex (deg); point: foot in the air */
       const sg=S.side==="L"?1:-1,fy=Lg.foot[1]||0,on=Lg.on||0,kp=Lg.kp||[1,0];
-      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]).addScaledVector(latH,(Lg.foot[2]||0)*sg);tgt.y=FLOOR_TOP+on+ANKLE_H+fy+(Lg.toeUp?.075*Math.sin(Lg.toeUp*D):0);
+      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]).addScaledVector(latH,(Lg.foot[2]||0)*sg);tgt.y=FLOOR_TOP+on+ANKLE_H+fy+(Lg.toeUp?.042*Math.sin(Lg.toeUp*D):0);
       const pole=new V().addScaledVector(fwdH,kp[0]).addScaledVector(latH,kp[1]*sg);pole.y+=(kp[2]!=null?kp[2]:.3);   /* kp:[forward, outward, up] */
-      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.03);
       const turn=(Lg.turn||0)*sg*D,ff=Lg.fwdW?vec(Lg.fwdW,new V()):new V().copy(fwdH).multiplyScalar(Math.cos(turn)).addScaledVector(latH,Math.sin(turn));
+      if(Lg.heel&&Lg.pitch==null&&Lg.pitchFrom==null){
+        /* a heel raise pivots on the ball of the foot: as the foot pitches, the ankle moves forward so the toe joint stays put on the floor */
+        const p0=Math.asin(clamp((TOE_H-ANKLE_H)/S.fl,-1,1)),p1=Math.max(Math.asin(clamp((TOE_H+.05*fy-ANKLE_H-fy)/S.fl,-1,1)),-62*D);
+        tgt.addScaledVector(ff,S.fl*(Math.cos(p0)-Math.cos(p1)));
+      }
+      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.03);
       /* point: true/false or a 0..1 weight; the pointed direction (along the shin, eased forward) is blended with the
          flat-foot pitch so a foot can leave the floor and point without a snap */
       const pk=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0);
@@ -2135,8 +2255,8 @@ function applyPose(ex,P,u,place){
         /* flat foot: the toe joint sits on the floor. A heel raise keeps it there (and lifts it a little, the shoe bends);
            a foot lifted without `heel` lets the toes drop as it rises; `pitch` overrides everything */
         const heel=!!Lg.heel,drop=heel||Lg.toeUp?0:clamp((fy-.05)/.08,0,1);
-        let pitch=Lg.pitch!=null?Lg.pitch*D:Math.asin(clamp((TOE_H+(heel?.5*fy:fy)-ANKLE_H-fy)/S.fl,-1,1))+(Lg.toeUp||0)*D-drop*38*D;
-        if(heel&&Lg.pitchFrom==null)pitch=Math.max(pitch,-50*D);                    /* a lifted heel-raise foot points, it never hangs vertical */
+        let pitch=Lg.pitch!=null?Lg.pitch*D:Math.asin(clamp((TOE_H+(heel?.05*fy:fy)-ANKLE_H-fy)/S.fl,-1,1))+(Lg.toeUp||0)*D-drop*38*D;
+        if(heel&&Lg.pitchFrom==null)pitch=Math.max(pitch,-62*D);                    /* a lifted heel-raise foot points, it never hangs vertical */
         if(Lg.pitchFrom!=null)pitch=E2(Lg.pitchFrom*D,pitch,clamp(Lg.pitchK||0,0,1));
         dv.copy(ff).multiplyScalar(Math.cos(pitch));dv.y+=Math.sin(pitch);dv.normalize();
         if(pk>0){S.calf.getWorldPosition(t3);S.foot.getWorldPosition(t4);t4.sub(t3).normalize();pkv.copy(t4).addScaledVector(ff,.9).normalize();dv.lerp(pkv,pk).normalize();}
@@ -2144,7 +2264,7 @@ function applyPose(ex,P,u,place){
         if((fy<.012||heel||Lg.toeUp)&&Lg.pitch==null&&pk<1){
           /* toeK: 0 = toes pointed along the foot (lying on the top of the foot), 1 = toes tucked under, flat on the floor */
           if(Lg.toeK!=null){const tk=clamp(Lg.toeK,0,1);lvC.copy(dv).multiplyScalar(1-tk).addScaledVector(ff,tk);if(lvC.lengthSq()>1e-6)aim(S.toe,S.toeTip,lvC.normalize());}
-          else aim(S.toe,S.toeEnd,ff,Lg.pitchFrom!=null?clamp(Lg.pitchK||0,0,1):1);
+          else aim(S.toe,S.toeTip,ff,Lg.pitchFrom!=null?clamp(Lg.pitchK||0,0,1):1-pk);
         }
       }
       continue;
@@ -2439,7 +2559,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.view){press(b.parentElement,b);views.forEach(v=>{if(!v.dialog){v.sway=false;goTo(v,b.dataset.view);}});}
   if(b.dataset.fview)goTo(focusView,b.dataset.fview);
   if(b.dataset.pview)goTo(playerView,b.dataset.pview);
-  if(b.id==="fx-read"){if(speechBusy())hush();else{const ex=focusView.ex;voDead=false;speak([(ex.say||ex.name)+".",...ex.steps,"Watch for "+ex.fault],{flush:true});}}
+  if(b.id==="fx-read"){if(speechBusy())hush();else{const ex=focusView.ex;voDead=false;vpUnlock();speak([(ex.say||ex.name)+".",...ex.steps,"Watch for "+ex.fault],{flush:true});}}
   if(b.dataset.level){
     press(b.parentElement,b);
     const lv=b.dataset.level;let n=0;const per={};
@@ -2508,7 +2628,7 @@ new THREE.GLTFLoader().parse(b64buf(ASSETS.glb),"",g=>{
   document.querySelectorAll(".stage").forEach(s=>s.classList.add("ready"));
   ready=true;dirtyAll();
   window.absPlates={renderAll(){views.forEach(v=>{if(!v.dialog||v.dialog.open)renderView(v);});},seek(s){T=s;dirtyAll();},pause(){setPlaying(false);},play(){setPlaying(true);},
-    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {focusView,EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
+    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
     info(){return {tilt:EX.map(e=>+(e.tilt||0).toFixed(1)),ankle:+ANKLE_H.toFixed(3),pitch:+FOOT_PITCH.toFixed(1),legs:[SIDES[0].k1,SIDES[0].k2,SIDES[0].l1,SIDES[0].l2].map(x=>+x.toFixed(3))};}};
 },err=>{fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
 requestAnimationFrame(loop);
