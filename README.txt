@@ -15,12 +15,29 @@ Files:
   manifest.webmanifest     app name, colours and icons
   icon-180.png, icon-192.png, icon-512.png, icon-512-maskable.png
   sw.js                    offline cache (registers only when served over https)
+  avatar-male.json         the figures: our own man and woman, built from the CC0 MakeHuman base (body, clothes, sneakers, hair,
+  avatar-female.json       eyes, brows, teeth) and rigged to the bones the app drives. He wears a navy tee and charcoal shorts, she a
+                           navy tee and charcoal leggings; the clothes are skinned to the body so they move with it without artifacts.
+                           The page itself carries no figure: the one matching the coach (or the Figure setting) is fetched once
+                           (about 3 MB) and kept offline by the service worker; the other is fetched when first chosen.
   voices.json              the list of built-in coaches (the first one is the default)
   voice-<name>.mp3/.json   one pack per coach: every line the coach can say, pre-recorded
                            Bella and Fenrir (American), Emma and Fable (British). The coaches play as ordinary audio,
                            so the voice follows AirPlay, Bluetooth and a mirrored TV together with the music. Pick one
                            under Builder → Voice coach → Voice; only the chosen coach is downloaded (16 MB, once, then
                            kept offline). The phone's own speech voice is used only if no pack can be loaded.
+
+Routine camera: while a routine plays, the camera directs itself — a slow orbit around the demonstration, then a fresh angle and
+distance every few seconds through the sets, each shot with a gentle drift. Pick a view (Angled, Side, End-on, Top), drag,
+pinch or use the arrow keys and that view holds; Auto hands the camera back.
+
+Contact calibration: for every drill and figure the app measures the posed body once and settles it on whatever it
+touches: a forearm and a flat hand (thumb included) on the floor, a shin and foot resting on the Copenhagen bench, the
+hips on the chair, a kneeling foot or a planted foot on the mat, arms pressing into the floor. Props are placed where the
+body can actually use them (the bench runs across the body, the step is clear of the tapping foot).
+
+Natural motion (breathing, weight shifts, blinks, eye contact, a mouth that follows the coach's voice) is on by default;
+Builder → Voice coach has the switch and the Figure choice (matches the coach / man / woman).
 
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.
