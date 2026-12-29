@@ -39,5 +39,16 @@ body can actually use them (the bench runs across the body, the step is clear of
 Natural motion (breathing, weight shifts, blinks, eye contact, a mouth that follows the coach's voice) is on by default;
 Builder → Voice coach has the switch and the Figure choice (matches the coach / man / woman).
 
+Movement: no two reps are identical — each rep draws its own timing curve, depth and small drift of the hips, shoulders and
+head; the arms and head run a beat ahead of the body; the eccentric half settles with a dip. A balance pass keeps the centre
+of mass over the standing foot (or the feet, knees and seat that carry the weight), so single-leg work shows the real
+counter-lean. Muscles bulge a few millimetres with the joint that loads them (biceps, triceps, deltoids, quads, hamstrings,
+calves, glutes), scaled by the drill's effort; the clothes move with them. The hair trails the head with a spring. At peak
+effort the lips part with the breath.
+
+Light and equipment: a studio light set (key, fill, rim, soft room environment) with a contact shadow pooled under the feet
+and body in the demonstration view. Hex dumbbells with knurled steel handles; a flat latex loop band that runs round the
+outside of each ankle (or to a floor peg) and stretches with the movement.
+
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.
