@@ -1148,8 +1148,8 @@ function segCls(s){
   else if(/up|stand|press|push|drive|lift|kick|snap|swing|punch|row|crunch|chop|serve|extend|reach|open|close the hip|pike/.test(n))c="con";
   return s.cls=c;
 }
-function easeNat(k,c,sh){sh=sh||0;
-  if(c==="ecc"){let e=ssharp(Math.pow(k,.8+.06*sh),1.25+.2*sh);if(NAT.settle&&k>.72)e+=.012*Math.sin(Math.PI*(k-.72)/.28);return e;}
+function easeNat(k,c,sh,dur){sh=(sh||0)*Math.min(1,dur||1);
+  if(c==="ecc"){let e=ssharp(Math.pow(k,.8+.06*sh),1.25+.2*sh);if(NAT.settle&&k>.72){const q=Math.sin(Math.PI*(k-.72)/.28);e+=.012*Math.min(1,(dur||1)/1.2)*q*q;}return e;}
   if(c==="con"){let e=ssharp(Math.pow(k,1.15+.08*sh),1.4+.25*sh);if(NAT.settle&&k>.62)e+=NAT.OS*Math.sin(Math.PI*(k-.62)/.38);return e;}
   if(c==="step"){let e=ssharp(k,1.5);if(NAT.settle&&k>.7)e+=.012*Math.sin(Math.PI*(k-.7)/.3);return e;}
   if(c==="ret")return ssharp(Math.pow(k,.92),1.15);
@@ -1241,7 +1241,7 @@ function faceLayer(v,P,now){
 function motionLayer(ex,P,d,t,Tl,v,rep,sh){
   P=Object.assign({},P);
   if(NAT.vary){                                                       /* this rep's own small postural offsets, eased in over its first fifth */
-    const k=Math.min(1,t/.2),n=i=>repNoise(ex,rep,i)*k+repNoise(ex,rep-1,i)*(1-k);
+    const kk=Math.min(1,t/.2),k=kk*kk*(3-2*kk),f=Math.min(1,ex.total/2.4),n=i=>(repNoise(ex,rep,i)*k+repNoise(ex,rep-1,i)*(1-k))*f;   /* a smooth blend; short reps get a proportionally smaller shuffle */
     if(P.hx!=null||ex.pin==="hipsH")P.hx=(P.hx||0)+.008*n(3);
     if(P.hz!=null||ex.pin==="hipsH")P.hz=(P.hz||0)+.005*n(4);
     if(P.s1!=null)P.s1+=1.2*n(5);if(P.s2!=null)P.s2+=1.5*n(6);if(P.neck!=null)P.neck+=2*n(7);
@@ -1257,19 +1257,21 @@ function motionLayer(ex,P,d,t,Tl,v,rep,sh){
 /* after posing: where the body's mass sits against its support, for the next frame's balance offset (figure-local forward / lateral) */
 const MASS={Bip01_Pelvis:.14,Bip01_Spine:.12,Bip01_Spine1:.12,Bip01_Spine2:.14,Bip01_Neck:.02,Bip01_Head:.07,Bip01_L_Thigh:.1,Bip01_R_Thigh:.1,Bip01_L_Calf:.045,Bip01_R_Calf:.045,Bip01_L_Foot:.012,Bip01_R_Foot:.012,Bip01_L_UpperArm:.027,Bip01_R_UpperArm:.027,Bip01_L_Forearm:.016,Bip01_R_Forearm:.016,Bip01_L_Hand:.006,Bip01_R_Hand:.006};
 const balV=new THREE.Vector3(),balC=new THREE.Vector3(),balS=new THREE.Vector3();
-function balancePass(ex,P,v){
+function balancePass(ex,P,v,Tl){
   if(!NAT.balance||ex.pin!=="hipsH"||ex.handSup){v.bal=null;return;}
+  const dt=(v.balT!=null&&Tl>v.balT&&Tl-v.balT<.2)?Tl-v.balT:1/60;v.balT=Tl;
   const near=ex.front>0?"R":"L",planted=[];
   for(const s of ["L","R"]){const L=natLeg(P,s,near);if(L&&!Array.isArray(L)&&L.foot&&(L.foot[1]||0)<.012&&L.floor==null&&L.rest==null&&!L.plant)planted.push(s);}
-  if(!planted.length||(ex.seat&&(P.seatK||0)>.05)){v.bal=null;return;}       /* seated: the chair carries the weight */
+  const follow=()=>{const g=v.balG,k=1-Math.exp(-dt/.12);v.bal.x+=(g.x-v.bal.x)*k;v.bal.z+=(g.z-v.bal.z)*k;};
+  if(!planted.length||(ex.seat&&(P.seatK||0)>.05)){if(v.bal){const k=Math.exp(-dt/1.2);v.balG.x*=k;v.balG.z*=k;follow();}return;}   /* in the air or seated: nothing to balance on, the correction fades slowly instead of snapping back */
   const knees=[];for(const s of ["L","R"]){if(planted.includes(s))continue;SL[s].calf.getWorldPosition(balV);if(balV.y<FLOOR_TOP+.1)knees.push(balV.clone());}   /* a knee on the floor supports too */
   balC.set(0,0,0);let m=0;
   for(const n in MASS){const b=bone[n];if(!b)continue;b.getWorldPosition(balV);const c=b.children[0];if(c&&c.isBone){c.getWorldPosition(balS);balV.lerp(balS,.5);}balC.addScaledVector(balV,MASS[n]);m+=MASS[n];}
   balC.divideScalar(m);
   balS.set(0,0,0);for(const s of planted){SL[s].foot.getWorldPosition(balV);SL[s].toe.getWorldPosition(t1);balV.lerp(t1,.45);balS.add(balV);}for(const k of knees)balS.add(k);balS.divideScalar(planted.length+knees.length);
-  balS.sub(balC);const gain=(planted.length+knees.length)===1?.6:.2,wx=clamp(balS.dot(fwdH)*gain,-.06,.06),wz=clamp(balS.dot(latH)*gain,-.07,.07);
-  v.bal=v.bal||{x:0,z:0};v.bal.x+=(v.bal.x+wx-v.bal.x)*.25;v.bal.z+=(v.bal.z+wz-v.bal.z)*.25;   /* an integrating correction, smoothed */
-  v.bal.x=clamp(v.bal.x,-.08,.08);v.bal.z=clamp(v.bal.z,-.1,.1);
+  balS.sub(balC);const rate=(planted.length+knees.length)===1?2.5:.8,lim=.2*dt;   /* the residual closes with a 0.4 s time constant on one support (slower on two), never faster than 20 cm/s */
+  if(!v.bal){v.bal={x:0,z:0};v.balG={x:0,z:0};}const g=v.balG;g.x+=clamp(balS.dot(fwdH)*rate*dt,-lim,lim);g.z+=clamp(balS.dot(latH)*rate*dt,-lim,lim);
+  g.x=clamp(g.x,-.08,.08);g.z=clamp(g.z,-.1,.1);follow();
 }
 const mq1=new THREE.Vector3(),mq2=new THREE.Vector3(),mq3=new THREE.Vector3();
 function jointFlex(a,b,c){a.getWorldPosition(mq1);b.getWorldPosition(mq2);c.getWorldPosition(mq3);mq1.sub(mq2).normalize();mq3.sub(mq2).normalize();return 180-Math.acos(clamp(mq1.dot(mq3),-1,1))/D;}
@@ -1301,7 +1303,7 @@ function drive(ex,t,nat,sh){
   for(let i=0;i<ex.segs.length;i++){
     const s=ex.segs[i];
     if(x<acc+s.d||i===ex.segs.length-1){
-      const k=Math.min(1,Math.max(0,(x-acc)/s.d)),e=nat&&NAT.ease?easeNat(k,segCls(s),sh):.5-.5*Math.cos(Math.PI*k);
+      const k=Math.min(1,Math.max(0,(x-acc)/s.d)),e=nat&&NAT.ease?easeNat(k,segCls(s),sh,s.d):.5-.5*Math.cos(Math.PI*k);
       return {i,seg:s,u:s.u[0]+(s.u[1]-s.u[0])*e};
     }
     acc+=s.d;
@@ -2411,6 +2413,29 @@ function wrapHandle(S,axis,mid){
   if(np.lengthSq()>1e-8){np.normalize();rotW(S.hand,axis,Math.atan2(axis.dot(cr.crossVectors(np,t5)),np.dot(t5)));}
   curlFingers(S,.94+.08*effortNow());thumbWrap(S);
 }
+const ceU=new V(),ceL=new V(),ceF=new V(),ceM=new V(),cef=new V(),cen=new V();
+function endAxis(out){out.set(0,0,0);for(const S of [SL.L,SL.R]){S.fa.getWorldPosition(t1);S.hand.getWorldPosition(t2);out.add(t2.sub(t1).normalize());}if(out.lengthSq()<1e-8)out.copy(cUp);return out.normalize();}
+function cupHandsEnd(){   /* both palms face along the forearms, tilted a little toward each other; fingers half curled round the head's rim */
+  const U=endAxis(ceU);SL.R.hand.getWorldPosition(t1);SL.L.hand.getWorldPosition(t2);ceL.copy(t1).sub(t2);ceL.addScaledVector(U,-ceL.dot(U));if(ceL.lengthSq()<1e-6)ceL.copy(cLat);ceL.normalize();
+  ceF.crossVectors(U,ceL).normalize();SL.L.hand.getWorldPosition(t1);SL.L.f2.getWorldPosition(t2);t2.sub(t1);SL.R.hand.getWorldPosition(t3);SL.R.f2.getWorldPosition(t4);t2.add(t4.sub(t3));if(t2.dot(ceF)<0)ceF.negate();   /* the way the fingers already point */
+  /* the hands sit either side of the handle: the upper arms swing out or in a degree or two until the wrists are 9 cm apart */
+  {const pc=(S,o)=>{S.hand.getWorldPosition(o);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);return o.lerp(epB,.55);};
+    pc(SL.R,t1);pc(SL.L,t4);const sep=t1.sub(t4).dot(ceL),want=.085;
+    for(const S of [SL.L,SL.R]){S.ua.getWorldPosition(t3);S.hand.getWorldPosition(t4);const arm=Math.max(.3,t4.sub(t3).length()),ang=clamp(((want-sep)/2)/arm,-.12,.12);
+      rotW(S.ua,ceF,(S.side==="L"?-1:1)*ang*(ceL.dot(cr.crossVectors(ceF,U))>0?1:-1));}}
+  for(const S of [SL.L,SL.R]){
+    for(const ch of S.curl)for(const b of ch){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}for(const b of S.thumb){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}
+    ceM.copy(ceL).multiplyScalar(S.side==="L"?1:-1);
+    cef.copy(ceF).addScaledVector(ceM,.15).normalize();cen.copy(U).addScaledVector(ceM,.15);cen.addScaledVector(cef,-cen.dot(cef)).normalize();
+    orientHand(S,cef,cen);curlFingers(S,.3,[.05,.35,.55]);   /* fingers nearly flat under the head's face, the tips lifting past its rim */
+    /* the thumb goes round the handle: its base heads for the handle axis, the rest curls on up the handle */
+    flatThumb(S);S.thumb[0].getWorldPosition(t1);endPalmC(t2);t4.copy(t1).sub(t2);t4.addScaledVector(U,-t4.dot(U)).negate();   /* from the thumb base straight to the handle axis */
+    if(t4.lengthSq()>1e-6){t4.normalize();t5.copy(t4).addScaledVector(U,.15).normalize();aim(S.thumb[0],S.thumb[1],t5);cr.crossVectors(U,t4);if(cr.dot(cef)<0)cr.negate();t5.copy(t4).multiplyScalar(.25).add(cr).normalize();aim(S.thumb[1],S.thumb[2],t5);}}   /* the tip hooks round the handle, not up it */
+}
+const epA=new V(),epB=new V(),epC=new V();
+function endPalmC(out){   /* the point between the two palm centres */
+  out.set(0,0,0);for(const S of [SL.L,SL.R]){S.hand.getWorldPosition(epA);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);epA.lerp(epB,.55);out.add(epA);}return out.multiplyScalar(.5);
+}
 function orientHand(S,f,n){
   aim(S.hand,S.f2,f);palmNormal(S,pn);np.copy(pn).addScaledVector(f,-pn.dot(f));tp.copy(n).addScaledVector(f,-n.dot(f));
   if(np.lengthSq()>1e-8&&tp.lengthSq()>1e-8){np.normalize();tp.normalize();rotW(S.hand,f,Math.atan2(f.dot(cr.crossVectors(np,tp)),np.dot(tp)));}
@@ -2432,9 +2457,8 @@ function updateProps(ex,P){
     SL.L.f1.getWorldPosition(t3);SL.L.f4.getWorldPosition(t4);const c=t3.clone().add(t4);SL.R.f1.getWorldPosition(t3);SL.R.f4.getWorldPosition(t4);c.add(t3).add(t4).multiplyScalar(.25).addScaledVector(UPV,.04);
     DB.S.position.copy(c).addScaledVector(UPV,-.082);DB.S.quaternion.setFromUnitVectors(XAX,UPV);DB.S.visible=true;}   /* top plate sits between the palms */
   else if(db==="end"){ /* held by one end in both hands (pullover, skull crusher): the weight continues the forearms, the fists cup the near plate */
-    const a=gripAt(SL.L).clone(),b=gripAt(SL.R);a.add(b).multiplyScalar(.5);
-    SL.L.fa.getWorldPosition(t3);SL.L.hand.getWorldPosition(t4);t4.sub(t3);SL.R.fa.getWorldPosition(t3);SL.R.hand.getWorldPosition(t5);t5.sub(t3);t4.add(t5).normalize();
-    DB.S.position.copy(a).addScaledVector(t4,.09);DB.S.quaternion.setFromUnitVectors(XAX,t4);DB.S.visible=true;}
+    const U=endAxis(ceU),c=endPalmC(t3);   /* the near head's inner face just above the palms, the handle between the hands, the far head toward the elbows */
+    DB.S.position.copy(c).addScaledVector(U,.02+.028-.085);DB.S.quaternion.setFromUnitVectors(XAX,U);DB.S.visible=true;}
   else if(Array.isArray(db))db.forEach(s=>gripAt(SL[s],DB[s]));
   if(pr.band){
     const end=(e,o,uo)=>{if(typeof e==="string"){const S=SL[e.slice(-1)];const ank=e.startsWith("ankle"),kn=e.startsWith("knee");(ank?S.foot:kn?S.calf:S.toe).getWorldPosition(o);
@@ -2759,6 +2783,7 @@ function applyPose(ex,P,u,place){
     const qa=one(Ar.blend[0]),qb=one(Ar.blend[1]);bones.forEach((b,i)=>b.quaternion.copy(qa[i]).slerp(qb[i],k));
   }
   for(const [S,Ar] of late){if(Ar.blend)armBlend(S,Ar);else armLate(S,Ar);}
+  if(ex.props&&ex.props.db==="end"&&SL.L&&SL.R)cupHandsEnd();
   if(ex.props&&ex.props.db==="goblet"&&P.armL&&P.armR&&P.armL.front&&P.armR.front){
     const SIDE=.026;
     for(let pass=0;pass<2;pass++){
@@ -2770,7 +2795,7 @@ function applyPose(ex,P,u,place){
           if(off.length()>.004){const sg=S.side==="L"?1:-1,FA=Ar.pelvis?Zp:cAnt,FU=Ar.pelvis?Yp:cUp,FL=Ar.pelvis?(Ar.both?Xp:Xp.clone().multiplyScalar(sg)):(Ar.both?cLat:cLat.clone().multiplyScalar(sg));
             armLate(S,Object.assign({},Ar,{front:[Ar.front[0]+off.dot(FA),Ar.front[1]+off.dot(FU),Ar.front[2]+off.dot(FL)]}));moved=true;}}
         const f=cAnt.clone().addScaledVector(UPV,-cAnt.dot(UPV)).normalize().addScaledVector(med,.15).normalize(),n=UPV.clone().addScaledVector(med,.3);n.addScaledVector(f,-n.dot(f)).normalize();
-        orientHand(S,f,n);curlFingers(S,.5,[.08,.55,.75]);
+        orientHand(S,f,n);curlFingers(S,.9,[0,1,.9]);
       });
       if(!moved)break;
     }
@@ -2957,7 +2982,7 @@ function renderView(v){
   let P=ex.pose(vary?Math.min(d.u,d.u*(1-.03*Math.max(0,repNoise(ex,rep,2)))):d.u,d.seg,t,rep);
   if(nat)P=naturalize(ex,P,d,t,Tl,v);
   if(nat)P=motionLayer(ex,P,d,t,Tl,v,rep,sh);
-  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
+  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
   const bar=ex.prop==="bar";rig.visible=bar;mat.visible=!bar;
   const asp=w/h,c=ex.cam,az=v.az*D,el=v.el*D;let widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1);
   if(v.dialog){if(!ex.box)boundsOf(ex);widen=Math.max(.8,fitDist(ex,c,asp,az,el)/c.d);}
