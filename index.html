@@ -2421,52 +2421,39 @@ function wrapHandle(S,axis,mid){
 }
 const ceU=new V(),ceL=new V(),ceF=new V(),ceM=new V(),cef=new V(),cen=new V();
 const eaD=new V(),eaM=new V();
-function endAxis(out){   /* the weight points away along the arms: from between the shoulders out through the point between the hands */
-  SL.L.hand.getWorldPosition(t1);SL.R.hand.getWorldPosition(t2);eaM.copy(t1).add(t2).multiplyScalar(.5);
-  SL.L.ua.getWorldPosition(t1);SL.R.ua.getWorldPosition(t2);out.copy(eaM).sub(t1.add(t2).multiplyScalar(.5));
-  if(out.lengthSq()<1e-8){out.set(0,0,0);for(const S of [SL.L,SL.R]){S.fa.getWorldPosition(t1);S.hand.getWorldPosition(t2);out.add(t2.sub(t1).normalize());}}
+function endAxis(out){   /* the weight lies along the forearms: the bisector of the two forearm directions (the shoulder-to-hand line leaned when the arms met at an angle) */
+  out.set(0,0,0);for(const S of [SL.L,SL.R]){S.fa.getWorldPosition(t1);S.hand.getWorldPosition(t2);out.add(t2.sub(t1).normalize());}
+  if(out.lengthSq()<1e-6){SL.L.hand.getWorldPosition(t1);SL.R.hand.getWorldPosition(t2);eaM.copy(t1).add(t2).multiplyScalar(.5);SL.L.ua.getWorldPosition(t1);SL.R.ua.getWorldPosition(t2);out.copy(eaM).sub(t1.add(t2).multiplyScalar(.5));}
   if(out.lengthSq()<1e-8)out.copy(cUp);return out.normalize();}
-let endLow=null;const endA=new V();   /* when the hands sit one above the other on the weight: the lower hand's grip point on the handle axis */
-function cupHandsEnd(){   /* the near head gripped from both sides: palms on its side faces, fingers folded over its top, thumbs under it round the handle;
-                             when the drill stacks the hands, the lower one wraps the handle under the head instead */
-  const U=endAxis(ceU);SL.R.hand.getWorldPosition(t1);SL.L.hand.getWorldPosition(t2);ceL.copy(t1).sub(t2);ceL.addScaledVector(U,-ceL.dot(U));if(ceL.lengthSq()<1e-6)ceL.copy(cLat);ceL.normalize();
-  ceF.crossVectors(U,ceL).normalize();
-  const pc=(S,o)=>{S.hand.getWorldPosition(o);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);return o.lerp(epB,.55);};
-  pc(SL.R,t1);pc(SL.L,t4);endLow=null;   /* the hands are always brought level on the head (below: the arms are re-solved for it) */
-  const sides=endLow?[endLow===SL.L?SL.R:SL.L]:[SL.L,SL.R];
-  /* the side-gripping hands meet on the head: level with each other along the axis and 5.5 cm either side of it. Each arm is re-solved to
-     its moved wrist with its own elbow plane kept (a drill that twists or punches would otherwise leave one hand above the other) */
-  if(!endLow){for(let pass=0;pass<3;pass++){SL.R.hand.getWorldPosition(epA);SL.L.hand.getWorldPosition(t4);const mid=epA.clone().add(t4).multiplyScalar(.5);let moved=false;   /* measured at the wrists: the palms sit straight up the axis from them once the hands are turned */
-      for(const S of [SL.L,SL.R]){S.hand.getWorldPosition(t1);t1.sub(mid);const du=t1.dot(U);t2.copy(t1).addScaledVector(U,-du);const ll=t2.length();if(ll>1e-6)t2.divideScalar(ll);else t2.copy(ceL).multiplyScalar(S.side==="L"?-1:1);
-        t3.copy(U).multiplyScalar(-du).addScaledVector(t2,.062-ll);if(t3.length()<.004)continue;moved=true;
-        S.hand.getWorldPosition(t4);t4.add(t3);S.ua.getWorldPosition(t1);S.fa.getWorldPosition(t5);t5.sub(t1);S.hand.getWorldPosition(t2);t2.sub(t1).normalize();t5.addScaledVector(t2,-t5.dot(t2));
-        if(t5.lengthSq()<1e-6)t5.copy(ceF);limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,t4,t5.normalize(),.035);}
-      if(!moved)break;}}
-  else{const Lw=endLow;for(const ch of Lw.curl)for(const b of ch){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}for(const b of Lw.thumb){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}
-    wrapHandle(Lw,U,gripAt(Lw).clone());endA.copy(gripAt(Lw));wrapHandle(Lw,U,endA);endA.copy(gripAt(Lw));   /* the fist turns to the handle; its centre moves as it turns, so twice */
-    /* the upper hand comes down to the head: its wrist 2.8 cm above the fist's grip point along the axis and 6.2 cm out from it */
-    const S=sides[0];for(let pass=0;pass<2;pass++){S.hand.getWorldPosition(t1);t1.sub(endA);const du=t1.dot(U);t2.copy(t1).addScaledVector(U,-du);const ll=t2.length();if(ll>1e-6)t2.divideScalar(ll);else t2.copy(ceL).multiplyScalar(S.side==="L"?-1:1);
-      t3.copy(U).multiplyScalar(.028-du).addScaledVector(t2,.062-ll);if(t3.length()<.004)break;
-      S.hand.getWorldPosition(t4);t4.add(t3);S.ua.getWorldPosition(t1);S.fa.getWorldPosition(t5);t5.sub(t1);S.hand.getWorldPosition(t2);t2.sub(t1).normalize();t5.addScaledVector(t2,-t5.dot(t2));
-      if(t5.lengthSq()<1e-6)t5.copy(ceF);limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,t4,t5.normalize(),.035);}}
-  for(const S of sides){
+let endLow=null,endNs=1;const endA=new V(),endH=new V(),endU=new V(),ecO=new V(),ecF=new V(),ecN=new V(),ecW=new V(),ecP=new V(),ecM=new V(),ecC=new V();
+/* a single weight held in both hands: both fists close round the handle as on a short bar, the right fist 1.5 cm toward one head and the
+   left 1.5 cm toward the other (a hex dumbbell's handle takes one fist, so the hands overlap), the handle square to the forearms and the
+   heads standing out past the hands. The old hold cupped the near head between open palms and read as two hands pinching a block */
+function cupHandsEnd(){
+  endLow=null;const F=endAxis(ecF);                                      /* the forearms' direction: the fists extend it */
+  SL.R.hand.getWorldPosition(t1);SL.L.hand.getWorldPosition(t2);ecM.copy(t1).add(t2).multiplyScalar(.5);   /* between the wrists */
+  endU.copy(cLat).addScaledVector(F,-cLat.dot(F));if(endU.lengthSq()<1e-6)endU.crossVectors(cUp,F);endU.normalize();   /* along the handle: across the chest (right fist to left), square to the forearms; the hands themselves meet too closely to give a steady direction */
+  /* the wrists meet on a line square to the forearms, 2 cm either side of their midpoint; each arm is re-solved for its moved wrist keeping its elbow plane */
+  for(let pass=0;pass<3;pass++){let moved=false;
+    for(const S of [SL.L,SL.R]){S.hand.getWorldPosition(t4);ecW.copy(ecM).addScaledVector(endU,S.side==="L"?.015:-.015);   /* both wrists on one line across the handle, 3 cm apart: the outer fingers stay inside the collars */
+      if(ecW.distanceTo(t4)<.003)continue;moved=true;
+      S.ua.getWorldPosition(t1);S.fa.getWorldPosition(ecN);ecN.sub(t1);t4.sub(t1).normalize();ecN.addScaledVector(t4,-ecN.dot(t4));if(ecN.lengthSq()<1e-6)ecN.crossVectors(F,endU);
+      limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,ecW,ecN.normalize(),.035);}
+    if(!moved)break;}
+  /* the handle runs square to the forearms, 8 cm beyond the wrists and 2 cm to the palm side (where a fist holds a bar): the palms keep
+     the side the drill gave them. Each hand continues its forearm, turns to the line and closes round it */
+  SL.R.hand.getWorldPosition(t1);SL.L.hand.getWorldPosition(t2);ecM.copy(t1).add(t2).multiplyScalar(.5);
+  ecN.crossVectors(endU,F).normalize();palmNormal(SL.R,pn);const dN=pn.dot(ecN)+(palmNormal(SL.L,pn),pn.dot(ecN));   /* the palms' side of the handle, from the drill's own hand pose */
+  if(Math.abs(dN)>.3)endNs=dN<0?-1:1;ecN.multiplyScalar(endNs);                                                            /* a clear reading sets it; an edge-on one keeps the last, so the palms never flip for a frame */
+  ecC.copy(ecM).addScaledVector(F,.08).addScaledVector(ecN,.02);
+  for(const S of [SL.L,SL.R]){
     for(const ch of S.curl)for(const b of ch){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}for(const b of S.thumb){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}
-    endPalmC(t2);pc(S,t1);ceM.copy(t2).sub(t1);ceM.addScaledVector(U,-ceM.dot(U));if(ceM.lengthSq()<1e-6)ceM.copy(ceL).multiplyScalar(S.side==="L"?1:-1);ceM.normalize();   /* from this palm to the handle axis */
-    cef.copy(U).addScaledVector(ceM,.1).normalize();cen.copy(ceM).addScaledVector(U,.2);cen.addScaledVector(cef,-cen.dot(cef)).normalize();   /* fingers up the side, palm facing the head */
-    orientHand(S,cef,cen);
-    /* fingers fold flat over the top face when the knuckles reach it; a hand sitting lower on the head keeps its fingers straight up the
-       side face, and folds them at the middle joint once that joint clears the top edge */
-    S.f1.getWorldPosition(t1);S.f4.getWorldPosition(t2);t1.add(t2).multiplyScalar(.5);endHeadC(t2,U);const r=.028-t1.sub(t2).dot(U)+.004;   /* height from the knuckles up to just above the top edge */
-    const k0=clamp(1-r/.012,0,1),k1=r>.002?clamp((.041-r)/.012,0,1):0,dr=Math.asin(clamp(-r/.085,0,1))/D,w=[1.25*k0+.5*dr/52,.2*k0+.95*k1*(1-k0)+.25*dr/78,.1*k0+.15*(1-k0)+.25*dr/58];   /* knuckles above the edge: the fingers slope down until the tips touch the face */
-    curlFingers(S,1,w);
-    /* the thumb tucks under the head: its base heads down to the handle axis below the inner face, the tip curls on round the handle */
-    flatThumb(S);S.thumb[0].getWorldPosition(t1);endHeadC(t2,U);t4.copy(t1).sub(t2);t4.addScaledVector(U,-t4.dot(U)).negate();
-    if(t4.lengthSq()>1e-6){t4.normalize();t5.copy(t4).addScaledVector(U,-.45).normalize();aim(S.thumb[0],S.thumb[1],t5);cr.crossVectors(U,t4);if(cr.dot(cef)<0)cr.negate();t5.copy(t4).multiplyScalar(.3).add(cr).addScaledVector(U,-.1).normalize();aim(S.thumb[1],S.thumb[2],t5);}}
+    orientHand(S,F,ecN);rotW(S.hand,ecN,(S.side==="L"?1:-1)*endNs*12*D);curlFingers(S,.94+.08*effortNow());thumbWrap(S);}   /* the hand continues the forearm with its palm to the handle, angled 12 deg in toward the other hand (the outer fingers stay off the head), and closes */
+  endA.copy(gripAt(SL.R)).add(gripAt(SL.L)).multiplyScalar(.5);      /* the handle's midpoint, from the two grips */
+  endH.copy(endA).addScaledVector(endU,.085);                           /* the left-hand head's centre (the far one is the other way) */
 }
-function endHeadC(out,U){   /* the near head's centre: on the handle axis, above the lower fist when the hands are stacked, else just above the palm centres */
-  if(endLow){return out.copy(endA).addScaledVector(U,.073);}
-  endPalmC(out);return out.addScaledVector(U,.006);
-}
+function ecL_from(a,b,U){ceL.copy(b).sub(a);ceL.addScaledVector(U,-ceL.dot(U));if(ceL.lengthSq()<1e-6)ceL.copy(cLat).multiplyScalar(-1);ceL.normalize();}   /* lateral: from the right palm to the left, across the axis */
+function endHeadC(out,U){return out.copy(endH);}   /* the near head's centre, set when the hands closed on it */
 const epA=new V(),epB=new V(),epC=new V();
 function endPalmC(out){   /* the point between the two palm centres */
   out.set(0,0,0);for(const S of [SL.L,SL.R]){S.hand.getWorldPosition(epA);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);epA.lerp(epB,.55);out.add(epA);}return out.multiplyScalar(.5);
@@ -2492,8 +2479,7 @@ function updateProps(ex,P){
     SL.L.f1.getWorldPosition(t3);SL.L.f4.getWorldPosition(t4);const c=t3.clone().add(t4);SL.R.f1.getWorldPosition(t3);SL.R.f4.getWorldPosition(t4);c.add(t3).add(t4).multiplyScalar(.25).addScaledVector(UPV,.04);
     DB.S.position.copy(c).addScaledVector(UPV,-.082);DB.S.quaternion.setFromUnitVectors(XAX,UPV);DB.S.visible=true;}   /* top plate sits between the palms */
   else if(db==="end"){ /* held by one end in both hands (pullover, skull crusher): the weight continues the forearms, the fists cup the near plate */
-    const U=endAxis(ceU),c=endHeadC(t3,U);   /* the near head between the palms (or above the lower fist), the far head toward the elbows */
-    DB.S.position.copy(c).addScaledVector(U,-.085);DB.S.quaternion.setFromUnitVectors(XAX,U);DB.S.visible=true;}
+    DB.S.position.copy(endA);DB.S.quaternion.setFromUnitVectors(XAX,endU);DB.S.visible=true;}   /* the handle through both fists, the heads out past them */
   else if(Array.isArray(db))db.forEach(s=>gripAt(SL[s],DB[s]));
   if(pr.band){
     const end=(e,o,uo)=>{if(typeof e==="string"){const S=SL[e.slice(-1)];const ank=e.startsWith("ankle"),kn=e.startsWith("knee");(ank?S.foot:kn?S.calf:S.toe).getWorldPosition(o);

@@ -50,7 +50,9 @@ squat-to-stand swings hanging arms down to the toes and up past the knees instea
 
 Light and equipment: a studio light set (key, fill, rim, soft room environment) with a contact shadow pooled under the feet
 and body in the demonstration view. Hex dumbbells with knurled steel handles; a flat latex loop band that runs round the
-outside of each ankle (or to a floor peg) and stretches with the movement.
+outside of each ankle (or to a floor peg) and stretches with the movement. A single dumbbell held in both hands (woodchop, pullover,
+skull crusher, hollow hold, lying march) is gripped by its handle like a short bar, both fists on it and the heads out past the hands,
+the handle square to the forearms.
 
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.
