@@ -970,11 +970,12 @@ const EX=[
    props:{db:["L","R"]},
    pose:(u,s)=>{const q=ease(u);let tk,lift=0,rl=0,rr=0;
      if(s.p==="in"){tk=q;lift=.12*bump(u);}else if(s.p==="out"){tk=1-q;lift=.12*bump(u);}else{tk=1;if(s.p==="rowL")rl=q;else rr=q;}
+     const pk=58*lift;   /* the hips pop up around the shoulders in the snap: the trunk pitches down as the pelvis lifts, so the hands stay on the weights */
      /* feet: toes on the floor with the heels up in the plank, flat in the hinge; in the air the foot points. One continuous target */
      const ft=()=>FT(E(-.72,-.1,tk),lift+E(.09,0,tk),E(.14,.26,tk),{heel:true,point:Math.min(1,Math.max(0,(lift-.04)/.06)),kp:[1,.1]});
      /* hands: under the shoulders in the plank, on the weights between the feet in the hinge; a row brings one weight to the hip */
-     const H=k=>({ikA:[E(E(.42,.14,tk),0,k),E(.10,.5,k),E(E(.17,.24,tk),.40,k)],pole:[-.4,.2,.6],hand:{palm:[0,0,-1]}});   /* the row travels outside the shin */
-     return ST({hipH:E(.5,.5,tk)+lift,hx:E(-.05,-.2,tk),s1:E(8,18,tk),s2:E(8,26,tk),neck:E(2,50,tk),legL:ft(),legR:ft(),armL:H(rl),armR:H(rr),effort:.6+.4*Math.max(rl,rr,lift*4)});} },
+     const H=k=>({ikA:[E(E(.42,.14,tk),0,k),E(.145,.5,k),E(E(.17,.24,tk),.40,k)],pole:[-.4,.2,.6],hand:{palm:[0,0,-1]}});   /* the row travels outside the shin */
+     return ST({hipH:E(.54,.44,tk)+lift,hx:E(-.05,-.2,tk),s1:E(8,18,tk)-pk,s2:E(8,26,tk)-pk,neck:E(2,50,tk)+pk,legL:ft(),legR:ft(),armL:H(rl),armR:H(rr),effort:.6+.4*Math.max(rl,rr,lift*4)});} },
 
  { name:"Hip Airplane", say:"Hip airplane with weight", grp:"b2m", kind:"strength", level:"ADV", body:true, front:1, pin:"hipsH", px:0, reg:[.3,.2,1,.3,0,0,.4,0], cam:{x:0,y:.8,d:5},
    perSide:true, sides:2, dose:"10–15 reps per leg", tempo:"1.2 s open, 1.2 s close", rest:"15 s to the next drill", def:[1,10,15],
@@ -988,16 +989,16 @@ const EX=[
    pose:(u,s)=>{const q=ease(u),roll=s.p==="open"?E(-18,36,q):E(36,-18,q);
      return ST({hipH:.84,hx:-.12,hz:0,s1:22,s2:26,neck:44,roll,legR:FT(0,0,0,{kp:[1,.1],fwdW:[1,0,0]}),legL:[-3,-3,24,4],armL:{front:[.3,-.02,.035],both:true},armR:{front:[.3,-.02,-.035],both:true},effort:.55+.45*Math.abs(roll)/36});} },
 
- { name:"Weighted Star Crunch", say:"Weighted star crunches with one weight", grp:"b2m", kind:"core", level:"INT", front:1, pin:"hips", px:.05, calSkipArms:true, calSkipLegs:true, cal2:true, reg:[1,.7,0,.2,0,.3,0,0], cam:{x:0,y:.44,d:3.7},
+ { name:"Weighted Star Crunch", say:"Weighted star crunch", grp:"b2m", kind:"core", level:"INT", front:1, pin:"hips", px:.05, calSkipArms:true, calSkipLegs:true, cal2:true, reg:[1,.7,0,.2,0,.3,0,0], cam:{x:0,y:.44,d:3.7},
    dose:"25–50 reps", tempo:"1 s up, 0.8 s down, alternating", rest:"15 s to the next drill", def:[1,25,15],
    why:"Lying in a star, one hand carries the weight up to meet the opposite foot. A crunch with a twist and a straight-leg raise in it.",
-   steps:["Lie on your back with arms and legs spread wide, a weight in one hand.",
+   steps:["Lie on your back with arms and legs spread wide, a light weight in each hand.",
           "Breathe out, lift that arm and the opposite straight leg, and bring the weight to the foot as the shoulder blade lifts.",
-          "Lower both, pass the weight to the other hand, and repeat on the other diagonal."],
+          "Lower both and repeat on the other diagonal."],
    fault:"pulling with the neck, or bending the knee to make the touch. Reach as far as the hamstring allows.",
    segs:[SEG(1,"work","Crunch across","Breathe out",[0,1],0,{side:0}),SEG(.8,"return","Lower","Breathe in",[1,0],0,{side:0}),SEG(1,"work","Crunch across","Breathe out",[0,1],0,{side:1}),SEG(.8,"return","Lower","Breathe in",[1,0],0,{side:1})],
-   props:{db:"active"},
-   pose:(u,s)=>{const q=ease(u),star=[6,4,45,30],lift=[E(6,76,q),E(4,76,q),45,E(30,8,q)],rest={a:[158,160],lat:42,hand:{palm:[1,0,0],open:true}},reach={a:[E(158,55,q),E(160,57,q)],lat:E(42,-8,q),hand:"gripA"},L=s.side===0;
+   props:{db:["L","R"]},   /* a light weight in each hand: the crunching arm lifts its weight, the other rests by the floor (one weight would blink between hands at the side change) */
+   pose:(u,s)=>{const q=ease(u),star=[6,4,45,30],lift=[E(6,76,q),E(4,76,q),45,E(30,8,q)],rest={a:[150,152],lat:42,hand:"gripA"},reach={a:[E(150,55,q),E(152,57,q)],lat:E(42,-8,q),hand:"gripA"},L=s.side===0;
      return {s1:181,s2:E(180,150,q),neck:E(178,140,q),twist:E(0,L?-24:24,q),pu:q,dbHand:L?"R":"L",armR:L?reach:rest,armL:L?rest:reach,legL:L?lift:star,legR:L?star:lift,effort:.4+.6*q};} },
 
  { name:"Bent Knee Calf Raise", say:"Bent knee calf raise with weight", grp:"b2m", kind:"strength", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.1,0,.2,.3,1,0,0,0], cam:{x:.05,y:.9,d:5},
@@ -1031,13 +1032,16 @@ const EX=[
           "Let go, stand up, reach both arms overhead and lower them."],
    fault:"the heels lifting in the squat, or rounding the back to reach the toes. Bend the knees more instead.",
    segs:[SEG(1,"work","Hinge, hands to toes","Breathe in",[0,1],"hinge"),SEG(1,"work","Pull into the squat","Chest up",[0,1],"squat"),SEG(.4,"hold","Bottom","Heels down",[1,1],"hold"),SEG(1.4,"work","Stand and reach","Breathe out",[0,1],"stand"),SEG(1,"return","Arms down","",[1,0],"down")],
-   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.20,.34,k),E(.09,.5,k),.2],pole:[.6,-.4,.9],hand:"flat"});let o;
-     const RK=ARMK/HIPK;if(s.p==="hinge")o={hipH:E(UP,.74*RK,q),hx:E(0,-.14,q),s1:E(90,-4,q),s2:E(90,-38,q),neck:E(90,-28,q),
-       arm:{blend:[{a:[E(3,24,Math.min(1,q*2)),E(3,26,Math.min(1,q*2))],lat:6,hand:open},toes(Math.max(0,1-(q-.5)*2)),sstep(.25,.6,q)]}};   /* hanging arms fade into the reach for the toes */
-     else if(s.p==="squat")o={hipH:E(.74*RK,.32*RK,q),hx:E(-.14,-.12,q),s1:E(-4,46,q),s2:E(-38,60,q),neck:E(-28,82,q),arm:toes(0)};
+   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.20,.34,k),E(.09,.62,k),.2],pole:[.6,-.4,.9],hand:"flat"});let o;
+     /* arms hanging in world space: the upper arm `a` degrees forward of straight down, the forearm `b` degrees (negative bends the hand back toward the shins).
+        Hanging arms never hit the arm's reach limit, so the hands swing down to the toes without a snap; the IK takes the toes only once they are in reach */
+     const hang=(a,b,f)=>({a:[[Math.sin(a*D),-Math.cos(a*D),0],[Math.sin(b*D),-Math.cos(b*D),0]],hand:"flat",fdirW:[Math.sin(f*D),-Math.cos(f*D),0]});   /* f: fingers from straight down (0) to forward (90) */
+     const RK=ARMK/HIPK;if(s.p==="hinge"){const w=sstep(.3,1,q);o={hipH:E(UP,.74*RK,q),hx:E(0,-.14,q),s1:E(90,-4,q),s2:E(90,-38,q),neck:E(90,-28,q),
+       arm:{blend:[{a:[3,3],lat:7,hand:open},hang(10*w,-35*w,E(10,90,w)),sstep(0,.3,q)]}};}
+     else if(s.p==="squat")o={hipH:E(.74*RK,.32*RK,q),hx:E(-.14,-.12,q),s1:E(-4,46,q),s2:E(-38,60,q),neck:E(-28,82,q),arm:{blend:[hang(10,-35,90),toes(0),sstep(0,.25,q)]}};
      else if(s.p==="hold")o={hipH:.32*RK,hx:-.12,s1:46,s2:60,neck:82,arm:toes(0)};
      else if(s.p==="stand")o={hipH:E(.32*RK,UP,q),hx:E(-.12,0,q),s1:E(46,90,q),s2:E(60,90,q),neck:E(82,92,q),
-       arm:{blend:[toes(Math.min(1,q/.35)),{a:[E(30,176,Math.max(0,(q-.3)/.7)),E(32,178,Math.max(0,(q-.3)/.7))],lat:E(10,4,q),hand:open},sstep(.15,.8,q)]}};
+       arm:{blend:[{blend:[toes(0),{a:[14,26],lat:18,hand:open},sstep(0,.3,q)]},{a:[E(30,176,sstep(.3,1,q)),E(32,178,sstep(.3,1,q))],lat:E(10,4,q),hand:open},sstep(.15,.8,q)]}};
      else o={hipH:UP,hx:0,s1:90,s2:90,neck:90,arm:{a:[E(3,176,u),E(3,178,u)],lat:E(7,4,u),hand:open}};
      return ST({hipH:o.hipH,hx:o.hx,s1:o.s1,s2:o.s2,neck:o.neck,legL:FT(0,0,.14,{kp:[1,.2]}),legR:FT(0,0,.14,{kp:[1,.2]}),armL:o.arm,armR:o.arm,effort:.5});} },
 
@@ -1148,12 +1152,13 @@ function segCls(s){
   else if(/up|stand|press|push|drive|lift|kick|snap|swing|punch|row|crunch|chop|serve|extend|reach|open|close the hip|pike/.test(n))c="con";
   return s.cls=c;
 }
-function easeNat(k,c,sh,dur){sh=(sh||0)*Math.min(1,dur||1);
-  if(c==="ecc"){let e=ssharp(Math.pow(k,.8+.06*sh),1.25+.2*sh);if(NAT.settle&&k>.72){const q=Math.sin(Math.PI*(k-.72)/.28);e+=.012*Math.min(1,(dur||1)/1.2)*q*q;}return e;}
-  if(c==="con"){let e=ssharp(Math.pow(k,1.15+.08*sh),1.4+.25*sh);if(NAT.settle&&k>.62)e+=NAT.OS*Math.sin(Math.PI*(k-.62)/.38);return e;}
-  if(c==="step"){let e=ssharp(k,1.5);if(NAT.settle&&k>.7)e+=.012*Math.sin(Math.PI*(k-.7)/.3);return e;}
-  if(c==="ret")return ssharp(Math.pow(k,.92),1.15);
-  return .5-.5*Math.cos(Math.PI*k);
+function easeNat(k,c,sh,dur){const s2=(sh||0)*Math.min(1,dur||1),dk=Math.min(1,(dur||1)/1.2);
+  let beta=c==="con"?.3:c==="ecc"?-.3:c==="ret"?.15:0;beta*=1+.3*s2;
+  const g=k+beta*(1-Math.cos(2*Math.PI*k))/(2*Math.PI);let e=.5-.5*Math.cos(Math.PI*g);
+  if(NAT.settle){if(c==="ecc"&&k>.72){const q=Math.sin(Math.PI*(k-.72)/.28);e+=.012*dk*q*q;}
+    else if(c==="con"&&k>.62){const q=Math.sin(Math.PI*(k-.62)/.38);e+=NAT.OS*dk*q*q;}
+    else if(c==="step"&&k>.7){const q=Math.sin(Math.PI*(k-.7)/.3);e+=.012*dk*q*q;}}
+  return e;
 }
 const natLeg=(P,side,near)=>P["leg"+side]||(side===near?P.legN:(P.legF||P.legN));
 const natLift=(P,side,near)=>{const L=natLeg(P,side,near);return L&&!Array.isArray(L)&&L.foot?(L.foot[1]||0):0;};
@@ -1246,9 +1251,10 @@ function motionLayer(ex,P,d,t,Tl,v,rep,sh){
     if(P.hz!=null||ex.pin==="hipsH")P.hz=(P.hz||0)+.005*n(4);
     if(P.s1!=null)P.s1+=1.2*n(5);if(P.s2!=null)P.s2+=1.5*n(6);if(P.neck!=null)P.neck+=2*n(7);
   }
-  if(NAT.lag>0&&!ex.handSup&&!/hand|elbow|forearm|wrist/i.test(ex.pin||"")&&d.seg.k!=="hold"&&d.seg.k!=="rest"){
+  if(NAT.lag>0&&!ex.handSup&&!/hand|elbow|forearm|wrist/i.test(ex.pin||"")){   /* holds and rests included: the lag stays inside the segment, so a static segment is unchanged and there is no jump on entering it */
     /* the arms and the head trail the trunk: evaluate them a few tens of milliseconds back (less when a weight is held) */
-    const heavy=(ex.prop&&ex.prop!=="band")?.55:1,dt=NAT.lag*heavy/ex.total,t2=((t-dt)%1+1)%1,d2=drive(ex,t2,true,sh),P2=ex.pose(d2.u,d2.seg,t2,rep);
+    const heavy=(ex.prop&&ex.prop!=="band")?.55:1,dt=NAT.lag*heavy/ex.total;let t2=((t-dt)%1+1)%1,d2=drive(ex,t2,true,sh);
+    const P2=ex.pose(d2.u,d2.seg,t2,rep);
     if(P2){for(const k of ["armL","armR","armN","armF"])if(P[k]!==undefined&&P2[k]!==undefined)P[k]=P2[k];if(P.neck!=null&&P2.neck!=null)P.neck=P.neck+(P2.neck-P.neck)*.6;}
   }
   if(NAT.balance&&v.bal&&ex.pin==="hipsH"&&!ex.handSup){P.hx=(P.hx||0)+v.bal.x;P.hz=(P.hz||0)+v.bal.z;}
@@ -2414,23 +2420,52 @@ function wrapHandle(S,axis,mid){
   curlFingers(S,.94+.08*effortNow());thumbWrap(S);
 }
 const ceU=new V(),ceL=new V(),ceF=new V(),ceM=new V(),cef=new V(),cen=new V();
-function endAxis(out){out.set(0,0,0);for(const S of [SL.L,SL.R]){S.fa.getWorldPosition(t1);S.hand.getWorldPosition(t2);out.add(t2.sub(t1).normalize());}if(out.lengthSq()<1e-8)out.copy(cUp);return out.normalize();}
-function cupHandsEnd(){   /* both palms face along the forearms, tilted a little toward each other; fingers half curled round the head's rim */
+const eaD=new V(),eaM=new V();
+function endAxis(out){   /* the weight points away along the arms: from between the shoulders out through the point between the hands */
+  SL.L.hand.getWorldPosition(t1);SL.R.hand.getWorldPosition(t2);eaM.copy(t1).add(t2).multiplyScalar(.5);
+  SL.L.ua.getWorldPosition(t1);SL.R.ua.getWorldPosition(t2);out.copy(eaM).sub(t1.add(t2).multiplyScalar(.5));
+  if(out.lengthSq()<1e-8){out.set(0,0,0);for(const S of [SL.L,SL.R]){S.fa.getWorldPosition(t1);S.hand.getWorldPosition(t2);out.add(t2.sub(t1).normalize());}}
+  if(out.lengthSq()<1e-8)out.copy(cUp);return out.normalize();}
+let endLow=null;const endA=new V();   /* when the hands sit one above the other on the weight: the lower hand's grip point on the handle axis */
+function cupHandsEnd(){   /* the near head gripped from both sides: palms on its side faces, fingers folded over its top, thumbs under it round the handle;
+                             when the drill stacks the hands, the lower one wraps the handle under the head instead */
   const U=endAxis(ceU);SL.R.hand.getWorldPosition(t1);SL.L.hand.getWorldPosition(t2);ceL.copy(t1).sub(t2);ceL.addScaledVector(U,-ceL.dot(U));if(ceL.lengthSq()<1e-6)ceL.copy(cLat);ceL.normalize();
-  ceF.crossVectors(U,ceL).normalize();SL.L.hand.getWorldPosition(t1);SL.L.f2.getWorldPosition(t2);t2.sub(t1);SL.R.hand.getWorldPosition(t3);SL.R.f2.getWorldPosition(t4);t2.add(t4.sub(t3));if(t2.dot(ceF)<0)ceF.negate();   /* the way the fingers already point */
-  /* the hands sit either side of the handle: the upper arms swing out or in a degree or two until the wrists are 9 cm apart */
-  {const pc=(S,o)=>{S.hand.getWorldPosition(o);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);return o.lerp(epB,.55);};
-    pc(SL.R,t1);pc(SL.L,t4);const sep=t1.sub(t4).dot(ceL),want=.085;
-    for(const S of [SL.L,SL.R]){S.ua.getWorldPosition(t3);S.hand.getWorldPosition(t4);const arm=Math.max(.3,t4.sub(t3).length()),ang=clamp(((want-sep)/2)/arm,-.12,.12);
-      rotW(S.ua,ceF,(S.side==="L"?-1:1)*ang*(ceL.dot(cr.crossVectors(ceF,U))>0?1:-1));}}
-  for(const S of [SL.L,SL.R]){
+  ceF.crossVectors(U,ceL).normalize();
+  const pc=(S,o)=>{S.hand.getWorldPosition(o);S.f1.getWorldPosition(epB);S.f4.getWorldPosition(epC);epB.add(epC).multiplyScalar(.5);return o.lerp(epB,.55);};
+  pc(SL.R,t1);pc(SL.L,t4);endLow=null;   /* the hands are always brought level on the head (below: the arms are re-solved for it) */
+  const sides=endLow?[endLow===SL.L?SL.R:SL.L]:[SL.L,SL.R];
+  /* the side-gripping hands meet on the head: level with each other along the axis and 5.5 cm either side of it. Each arm is re-solved to
+     its moved wrist with its own elbow plane kept (a drill that twists or punches would otherwise leave one hand above the other) */
+  if(!endLow){for(let pass=0;pass<3;pass++){SL.R.hand.getWorldPosition(epA);SL.L.hand.getWorldPosition(t4);const mid=epA.clone().add(t4).multiplyScalar(.5);let moved=false;   /* measured at the wrists: the palms sit straight up the axis from them once the hands are turned */
+      for(const S of [SL.L,SL.R]){S.hand.getWorldPosition(t1);t1.sub(mid);const du=t1.dot(U);t2.copy(t1).addScaledVector(U,-du);const ll=t2.length();if(ll>1e-6)t2.divideScalar(ll);else t2.copy(ceL).multiplyScalar(S.side==="L"?-1:1);
+        t3.copy(U).multiplyScalar(-du).addScaledVector(t2,.062-ll);if(t3.length()<.004)continue;moved=true;
+        S.hand.getWorldPosition(t4);t4.add(t3);S.ua.getWorldPosition(t1);S.fa.getWorldPosition(t5);t5.sub(t1);S.hand.getWorldPosition(t2);t2.sub(t1).normalize();t5.addScaledVector(t2,-t5.dot(t2));
+        if(t5.lengthSq()<1e-6)t5.copy(ceF);limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,t4,t5.normalize(),.035);}
+      if(!moved)break;}}
+  else{const Lw=endLow;for(const ch of Lw.curl)for(const b of ch){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}for(const b of Lw.thumb){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}
+    wrapHandle(Lw,U,gripAt(Lw).clone());endA.copy(gripAt(Lw));wrapHandle(Lw,U,endA);endA.copy(gripAt(Lw));   /* the fist turns to the handle; its centre moves as it turns, so twice */
+    /* the upper hand comes down to the head: its wrist 2.8 cm above the fist's grip point along the axis and 6.2 cm out from it */
+    const S=sides[0];for(let pass=0;pass<2;pass++){S.hand.getWorldPosition(t1);t1.sub(endA);const du=t1.dot(U);t2.copy(t1).addScaledVector(U,-du);const ll=t2.length();if(ll>1e-6)t2.divideScalar(ll);else t2.copy(ceL).multiplyScalar(S.side==="L"?-1:1);
+      t3.copy(U).multiplyScalar(.028-du).addScaledVector(t2,.062-ll);if(t3.length()<.004)break;
+      S.hand.getWorldPosition(t4);t4.add(t3);S.ua.getWorldPosition(t1);S.fa.getWorldPosition(t5);t5.sub(t1);S.hand.getWorldPosition(t2);t2.sub(t1).normalize();t5.addScaledVector(t2,-t5.dot(t2));
+      if(t5.lengthSq()<1e-6)t5.copy(ceF);limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,t4,t5.normalize(),.035);}}
+  for(const S of sides){
     for(const ch of S.curl)for(const b of ch){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}for(const b of S.thumb){const r=restMap.get(b);if(r)b.quaternion.copy(r.q);}
-    ceM.copy(ceL).multiplyScalar(S.side==="L"?1:-1);
-    cef.copy(ceF).addScaledVector(ceM,.15).normalize();cen.copy(U).addScaledVector(ceM,.15);cen.addScaledVector(cef,-cen.dot(cef)).normalize();
-    orientHand(S,cef,cen);curlFingers(S,.3,[.05,.35,.55]);   /* fingers nearly flat under the head's face, the tips lifting past its rim */
-    /* the thumb goes round the handle: its base heads for the handle axis, the rest curls on up the handle */
-    flatThumb(S);S.thumb[0].getWorldPosition(t1);endPalmC(t2);t4.copy(t1).sub(t2);t4.addScaledVector(U,-t4.dot(U)).negate();   /* from the thumb base straight to the handle axis */
-    if(t4.lengthSq()>1e-6){t4.normalize();t5.copy(t4).addScaledVector(U,.15).normalize();aim(S.thumb[0],S.thumb[1],t5);cr.crossVectors(U,t4);if(cr.dot(cef)<0)cr.negate();t5.copy(t4).multiplyScalar(.25).add(cr).normalize();aim(S.thumb[1],S.thumb[2],t5);}}   /* the tip hooks round the handle, not up it */
+    endPalmC(t2);pc(S,t1);ceM.copy(t2).sub(t1);ceM.addScaledVector(U,-ceM.dot(U));if(ceM.lengthSq()<1e-6)ceM.copy(ceL).multiplyScalar(S.side==="L"?1:-1);ceM.normalize();   /* from this palm to the handle axis */
+    cef.copy(U).addScaledVector(ceM,.1).normalize();cen.copy(ceM).addScaledVector(U,.2);cen.addScaledVector(cef,-cen.dot(cef)).normalize();   /* fingers up the side, palm facing the head */
+    orientHand(S,cef,cen);
+    /* fingers fold flat over the top face when the knuckles reach it; a hand sitting lower on the head keeps its fingers straight up the
+       side face, and folds them at the middle joint once that joint clears the top edge */
+    S.f1.getWorldPosition(t1);S.f4.getWorldPosition(t2);t1.add(t2).multiplyScalar(.5);endHeadC(t2,U);const r=.028-t1.sub(t2).dot(U)+.004;   /* height from the knuckles up to just above the top edge */
+    const k0=clamp(1-r/.012,0,1),k1=r>.002?clamp((.041-r)/.012,0,1):0,dr=Math.asin(clamp(-r/.085,0,1))/D,w=[1.25*k0+.5*dr/52,.2*k0+.95*k1*(1-k0)+.25*dr/78,.1*k0+.15*(1-k0)+.25*dr/58];   /* knuckles above the edge: the fingers slope down until the tips touch the face */
+    curlFingers(S,1,w);
+    /* the thumb tucks under the head: its base heads down to the handle axis below the inner face, the tip curls on round the handle */
+    flatThumb(S);S.thumb[0].getWorldPosition(t1);endHeadC(t2,U);t4.copy(t1).sub(t2);t4.addScaledVector(U,-t4.dot(U)).negate();
+    if(t4.lengthSq()>1e-6){t4.normalize();t5.copy(t4).addScaledVector(U,-.45).normalize();aim(S.thumb[0],S.thumb[1],t5);cr.crossVectors(U,t4);if(cr.dot(cef)<0)cr.negate();t5.copy(t4).multiplyScalar(.3).add(cr).addScaledVector(U,-.1).normalize();aim(S.thumb[1],S.thumb[2],t5);}}
+}
+function endHeadC(out,U){   /* the near head's centre: on the handle axis, above the lower fist when the hands are stacked, else just above the palm centres */
+  if(endLow){return out.copy(endA).addScaledVector(U,.073);}
+  endPalmC(out);return out.addScaledVector(U,.006);
 }
 const epA=new V(),epB=new V(),epC=new V();
 function endPalmC(out){   /* the point between the two palm centres */
@@ -2457,8 +2492,8 @@ function updateProps(ex,P){
     SL.L.f1.getWorldPosition(t3);SL.L.f4.getWorldPosition(t4);const c=t3.clone().add(t4);SL.R.f1.getWorldPosition(t3);SL.R.f4.getWorldPosition(t4);c.add(t3).add(t4).multiplyScalar(.25).addScaledVector(UPV,.04);
     DB.S.position.copy(c).addScaledVector(UPV,-.082);DB.S.quaternion.setFromUnitVectors(XAX,UPV);DB.S.visible=true;}   /* top plate sits between the palms */
   else if(db==="end"){ /* held by one end in both hands (pullover, skull crusher): the weight continues the forearms, the fists cup the near plate */
-    const U=endAxis(ceU),c=endPalmC(t3);   /* the near head's inner face just above the palms, the handle between the hands, the far head toward the elbows */
-    DB.S.position.copy(c).addScaledVector(U,.02+.028-.085);DB.S.quaternion.setFromUnitVectors(XAX,U);DB.S.visible=true;}
+    const U=endAxis(ceU),c=endHeadC(t3,U);   /* the near head between the palms (or above the lower fist), the far head toward the elbows */
+    DB.S.position.copy(c).addScaledVector(U,-.085);DB.S.quaternion.setFromUnitVectors(XAX,U);DB.S.visible=true;}
   else if(Array.isArray(db))db.forEach(s=>gripAt(SL[s],DB[s]));
   if(pr.band){
     const end=(e,o,uo)=>{if(typeof e==="string"){const S=SL[e.slice(-1)];const ank=e.startsWith("ankle"),kn=e.startsWith("knee");(ank?S.foot:kn?S.calf:S.toe).getWorldPosition(o);
@@ -2483,8 +2518,12 @@ const HAIR={sway:new THREE.Uniform(new THREE.Vector3()),head:new THREE.Uniform(n
 /* a damped spring: the tail's offset chases minus the head's velocity, so it trails turns and jumps and swings back after */
 function hairFrame(now){if(!HAIR.on||!head)return;const p=head.getWorldPosition(new V());
   if(HAIR.prev&&now>HAIR.prev.t&&now-HAIR.prev.t<.25){const dt=now-HAIR.prev.t;const v=p.clone().sub(HAIR.prev.p).divideScalar(dt);const tgt=v.multiplyScalar(-.11);tgt.y=Math.min(.03,tgt.y);tgt.clampLength(0,.12);
-    const k=38,c=2*Math.sqrt(k)*.75;HAIR.vel.addScaledVector(tgt.sub(HAIR.off).multiplyScalar(k).addScaledVector(HAIR.vel,-c),dt);HAIR.off.addScaledVector(HAIR.vel,dt);}
+    /* integrate in steps of at most 10 ms: one explicit step over a slow frame (dt > ~0.1 s) is unstable and the tail would fly off */
+    const k=38,c=2*Math.sqrt(k)*.75,n=Math.ceil(dt/.01),hs=dt/n;
+    for(let i=0;i<n;i++){HAIR.vel.addScaledVector(hairT.copy(tgt).sub(HAIR.off).multiplyScalar(k).addScaledVector(HAIR.vel,-c),hs);HAIR.off.addScaledVector(HAIR.vel,hs);}
+    HAIR.off.clampLength(0,.15);HAIR.vel.clampLength(0,3);}
   HAIR.prev={t:now,p};HAIR.sway.value.copy(HAIR.off);}
+const hairT=new THREE.Vector3();
 const MUS={L:new THREE.Uniform(new THREE.Vector4()),L2:new THREE.Uniform(new THREE.Vector4()),R:new THREE.Uniform(new THREE.Vector4()),R2:new THREE.Uniform(new THREE.Vector4()),on:true,amp:1.4};
 const GLOW_HOOK=sh=>{
     sh.uniforms.uGlow=glow;sh.uniforms.uGlowK={value:1};sh.uniforms.uReg=regU;sh.uniforms.uReg2=regU2;sh.uniforms.uMusL=MUS.L;sh.uniforms.uMusL2=MUS.L2;sh.uniforms.uMusR=MUS.R;sh.uniforms.uMusR2=MUS.R2;
@@ -2695,7 +2734,10 @@ function applyPose(ex,P,u,place){
       if(Lg.heel&&Lg.pitch==null&&Lg.pitchFrom==null){
         /* a heel raise pivots on the ball of the foot: as the foot pitches, the ankle moves forward so the toe joint stays put on the floor */
         const p0=Math.asin(clamp((TOE_H-ANKLE_H)/S.fl,-1,1)),p1=Math.max(Math.asin(clamp((TOE_H+.05*fy-ANKLE_H-fy)/S.fl,-1,1)),-62*D);
-        tgt.addScaledVector(ff,S.fl*(Math.cos(p0)-Math.cos(p1)));{const yS=FLOOR_TOP+(Lg.on||0)+TOE_H+.05*fy-S.fl*Math.sin(p1),pkw=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0),w=P.lift>0?1:Math.max(clamp((fy-.09)/.05,0,1),pkw);if(yS<tgt.y)tgt.y=yS+(tgt.y-yS)*w;}   /* on the ground the toe joint keeps its floor height: a toe-stand lowers the ankle instead of floating the toes; in the air (lift) the foot hangs */
+        {const jp=Lg.point!=null||(P.lift||0)>0,pl=jp?50:62,fyC=(S.fl*Math.sin(pl*D)-(ANKLE_H-TOE_H))/.95,fa=Math.max(0,fyC-(jp?.03:.012)),fb=fyC+(jp?.015:.005),shMax=S.fl*(Math.cos(p0)-Math.cos(-pl*D));
+         const exact=f=>{const x=clamp((TOE_H+.05*f-ANKLE_H-f)/S.fl,-1,1);return S.fl*(Math.cos(p0)-Math.sqrt(1-x*x));};let shift;
+         if(fy<=fa)shift=exact(fy);else if(fy>=fb)shift=shMax;else{const hh=fb-fa,u=(fy-fa)/hh,sa=exact(fa),ma=(exact(fa+1e-4)-exact(Math.max(0,fa-1e-4)))/(fa-1e-4>=0?2e-4:1e-4);shift=sa*(2*u*u*u-3*u*u+1)+hh*ma*(u*u*u-2*u*u+u)+shMax*(-2*u*u*u+3*u*u);}
+         tgt.addScaledVector(ff,shift);}{const yS=FLOOR_TOP+(Lg.on||0)+TOE_H+.05*fy-S.fl*Math.sin(p1),pkw=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0),fyC=(S.fl*Math.sin(62*D)-(ANKLE_H-TOE_H))/.95,w=P.lift>0?1:Math.max(Lg.point!=null?clamp((fy-fyC+.03)/.03,0,1):clamp((fy-.09)/.05,0,1),pkw);if(yS<tgt.y)tgt.y=yS+(tgt.y-yS)*w;}   /* on the ground the toe joint keeps its floor height: a toe-stand lowers the ankle instead of floating the toes; in the air (lift) the foot hangs */
       }
       limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.03);
       /* point: true/false or a 0..1 weight; the pointed direction (along the shin, eased forward) is blended with the
@@ -2763,7 +2805,9 @@ function applyPose(ex,P,u,place){
     limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,target,pole,Ar.toAnkle?.05:Ar.ik?.015:Ar.ikA?.025:Ar.tap!==undefined?.05:.035);
     if(Ar.ik&&Ar.hand==="flat"){wv.set(Ar.fdir[0],Ar.fdir[1],Ar.fdir[2]*(S.side===near?1:-1));flatHand(S,wv);}
     else if(Ar.ikA&&!Ar.toAnkle&&Ar.hand==="flat"){const tn=(Ar.turn||0)*sg*D;wv.copy(fwdH).multiplyScalar(Math.cos(tn)).addScaledVector(latH,Math.sin(tn));flatHand(S,wv);}
-    else if(Ar.toAnkle&&Ar.hand==="flat"){const k=Ar.k==null?1:clamp(Ar.k,0,1),w=sstep(.1,.8,k);S.fa.getWorldPosition(t3);S.hand.getWorldPosition(t4);blendHand(S,t4.sub(t3).normalize().clone(),DOWN,w,-.2*(1-w));}
+    else if(Ar.toAnkle&&Ar.hand==="flat"){const k=Ar.k==null?1:clamp(Ar.k,0,1),w=sstep(.1,.8,k);S.fa.getWorldPosition(t3);S.hand.getWorldPosition(t4);const wy=t4.y;t4.sub(t3).normalize();
+      const yMin=-Math.max(0,wy-FLOOR_TOP-.02)/.24;if(t4.y<yMin){const hz=Math.sqrt(Math.max(1e-6,t4.x*t4.x+t4.z*t4.z)),hz2=Math.sqrt(Math.max(0,1-yMin*yMin));t4.x*=hz2/hz;t4.z*=hz2/hz;t4.y=yMin;}   /* fingertips stay off the floor */
+      blendHand(S,t4.clone(),DOWN,w,-.2*(1-w));}
     else if((Ar.ikA||Ar.hips||Ar.toAnkle)&&Ar.hand)handMode(S,Ar,out);
     else if(Ar.head){head.getWorldPosition(t1);t1.addScaledVector(hUp,.10);S.hand.getWorldPosition(t2);
       wv.copy(out).multiplyScalar(-.7).addScaledVector(hUp,.55).addScaledVector(hAnt,-.35).normalize();aim(S.hand,S.f2,wv);palmTo(S,t1.sub(t2).normalize(),.4);}
@@ -2979,7 +3023,8 @@ function renderView(v){
   const ex=v.ex,w=v.canvas.width,h=v.canvas.height;if(w<4||h<4)return;
   if(!ex.cal)calibrate(ex);
   const nat=natOf(v),Tl=v.clock!=null?v.clock:T,t=(Tl%ex.total)/ex.total,rep=Math.floor(Tl/ex.total),vary=nat&&NAT.vary,sh=vary?repNoise(ex,rep,1):0,d=drive(ex,t,nat,sh);
-  let P=ex.pose(vary?Math.min(d.u,d.u*(1-.03*Math.max(0,repNoise(ex,rep,2)))):d.u,d.seg,t,rep);
+  if(ex.dvOK==null)ex.dvOK=ex.segs.every((s,i)=>s.u[1]===ex.segs[(i+1)%ex.segs.length].u[0]);const dvary=vary&&ex.dvOK;   /* depth varies only where the segments chain continuously, so a scaled u never opens a gap (a circle would not close) */
+  let P=ex.pose(dvary?Math.min(d.u,d.u*(1-.03*Math.max(0,repNoise(ex,rep,2)))):d.u,d.seg,t,rep);
   if(nat)P=naturalize(ex,P,d,t,Tl,v);
   if(nat)P=motionLayer(ex,P,d,t,Tl,v,rep,sh);
   applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
@@ -3233,7 +3278,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   document.querySelectorAll(".stage").forEach(s=>s.classList.add("ready"));
   ready=true;dirtyAll();
   window.absPlates={renderAll(){views.forEach(v=>{if(!v.dialog||v.dialog.open)renderView(v);});},seek(s){T=s;dirtyAll();},pause(){setPlaying(false);},play(){setPlaying(true);},
-    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK};},get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
+    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK};},get endLow(){return endLow;},get endA(){return endA;},gripAt,get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
     info(){return {tilt:EX.map(e=>+(e.tilt||0).toFixed(1)),ankle:+ANKLE_H.toFixed(3),pitch:+FOOT_PITCH.toFixed(1),legs:[SIDES[0].k1,SIDES[0].k2,SIDES[0].l1,SIDES[0].l2].map(x=>+x.toFixed(3))};}};
 },err=>{if(first)fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
 }

@@ -43,8 +43,10 @@ Movement: no two reps are identical — each rep draws its own timing curve, dep
 head; the arms and head run a beat ahead of the body; the eccentric half settles with a dip. A balance pass keeps the centre
 of mass over the standing foot (or the feet, knees and seat that carry the weight), so single-leg work shows the real
 counter-lean. Muscles bulge a few millimetres with the joint that loads them (biceps, triceps, deltoids, quads, hamstrings,
-calves, glutes), scaled by the drill's effort; the clothes move with them. The hair trails the head with a spring. At peak
-effort the lips part with the breath.
+calves, glutes), scaled by the drill's effort; the clothes move with them. The hair trails the head with a spring (integrated in
+small steps, so a slow frame cannot fling it). At peak effort the lips part with the breath. Hands never chase a target the arm
+cannot reach: the gorilla row's weights rest on the floor at wrist height from a plank and hinge sized to the arms, and the
+squat-to-stand swings hanging arms down to the toes and up past the knees instead of snapping to them.
 
 Light and equipment: a studio light set (key, fill, rim, soft room environment) with a contact shadow pooled under the feet
 and body in the demonstration view. Hex dumbbells with knurled steel handles; a flat latex loop band that runs round the
