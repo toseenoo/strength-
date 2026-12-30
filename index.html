@@ -617,6 +617,8 @@ dialog#player{width:min(1180px,96vw)}
     <label><input type="checkbox" data-nat="shift" checked>Weight shift</label>
     <label><input type="checkbox" data-nat="breath" checked>Breath and sway</label>
     <label><input type="checkbox" data-nat="head" checked>Head</label>
+    <label><input type="checkbox" data-nat="gaze" checked>Gaze</label>
+    <label><input type="checkbox" data-nat="hands" checked>Hands and arms</label>
     <label><input type="checkbox" data-face="eyes" checked>Eyes and brows</label>
     <label><input type="checkbox" data-face="talk" checked>Talk</label>
     <button type="button" id="lab-say">Say a line</button>
@@ -699,7 +701,7 @@ const GROUPS=[
 ];
 /* ---- pose helpers. Angles for body:true drills are anatomical: 0 = down the body line, 90 = forward, 180 = overhead.
    Legs by IK: {foot:[forward, lift, outward]} from the drill's anchor on the floor. hipH is the hip joint height. */
-const UP=.872;   /* standing hip height with a soft knee: the legs never lock, the feet never lift */
+const UP=.885;   /* standing hip height with a soft knee (~19 degrees; the leg IK's soft reach keeps it from locking and the feet from lifting) */
 const ST=o=>Object.assign({s1:90,s2:90,neck:90,hipH:UP,hx:0,hz:0,effort:.5},o);
 const FT=(fwd,lift,out,extra)=>Object.assign({foot:[fwd,lift,out]},extra||{});
 const HANG=hand=>({a:[3,3],lat:7,hand:hand||"gripM"});
@@ -722,7 +724,7 @@ const EX=[
    pose:(u,s)=>{const q=s.p==="arm"?0:u;let a,lat;
      if(s.p==="dn"){a=E(2,70,u);lat=E(7,6,u);}else if(s.p==="up"){a=E(178,70,u);lat=E(-14,6,u);}else{a=E(2,178,u);lat=E(7,-14,u);}   /* hands meet overhead */
      const arm={a:[a,a+6],lat,hand:{palm:[0,0,-1],open:true}};
-     return ST({hipH:E(UP,.47,q),hx:E(0,-.13,q),s1:E(90,62,q),s2:E(90,66,q),neck:E(90,80,q),
+     return ST({hipH:E(UP,.50,q),hx:E(0,-.17,q),s1:E(90,56,q),s2:E(90,60,q),neck:E(90,78,q),   /* sit back and down: hips back, knees over the toes */
        legL:FT(0,0,.14,{kp:[1,.2]}),legR:FT(0,0,.14,{kp:[1,.2]}),armL:arm,armR:arm,effort:.4+.6*q});} },
 
  { name:"Squat Side Walk", say:"Squat side walk with band and weight", grp:"b1m", kind:"strength", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.2,0,1,.6,0,0,0,.3], cam:{x:0,y:.78,d:4.8},
@@ -742,7 +744,7 @@ const EX=[
      return ST({roll:-90,hipH:.70,hx:-.08,hz,s1:74,s2:80,neck:88,legL:FT(0,lL,pL,{kp:[1,.4]}),legR:FT(0,lR,-pR,{kp:[1,.4]}),
        armL:{front:[.31,-.03,.035],both:true},armR:{front:[.31,-.03,-.035],both:true},effort:.7});} },
 
- { name:"Half Kneeling Woodchop", say:"Half kneeling wood chops with weight", grp:"b1m", kind:"core", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.6,1,.2,0,0,.4,0,0], cam:{x:.05,y:.62,d:4.4},
+ { name:"Half Kneeling Woodchop", say:"Half kneeling wood chops with weight", grp:"b1m", kind:"core", gaze:"hands", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.6,1,.2,0,0,.4,0,0], cam:{x:.05,y:.62,d:4.4},
    perSide:true, sides:2, unit:"reps per side", dose:"25–50 reps per side", tempo:"0.8 s up, 0.8 s down", rest:"15 s to the next drill", def:[1,25,15],
    why:"Rotation from a half-kneeling base. The obliques turn the trunk while the hips are locked, which is the twist every stride asks of the core.",
    steps:["Kneel on one knee with the other foot forward, holding a weight in both hands by the hip of the down knee.",
@@ -754,7 +756,7 @@ const EX=[
    pose:u=>{const q=ease(u);
      /* the weight travels on a diagonal in front of the body, from beside the right thigh to above the left shoulder. Both hands hold it,
         so the point stays within reach of both arms (the far arm nearly straight, the near arm bent) and the trunk turns with it */
-     const hand=[E(.26,.20,q),E(-.32,.46,q),E(-.24,.34,q)],hL=[hand[0],hand[1],hand[2]+.05],hR=[hand[0],hand[1],hand[2]-.05];   /* the hands side by side, clasping one head of the dumbbell; the weight points away along the arms */
+     const hand=[E(.26,.20,q)+.24*bump(q),E(-.32,.46,q),E(-.24,.34,q)],hL=[hand[0],hand[1],hand[2]+.05],hR=[hand[0],hand[1],hand[2]-.05];   /* an arc out in front: the arms stay long through the chop */   /* the hands side by side, clasping one head of the dumbbell; the weight points away along the arms */
      return ST({roll:-90,hipH:.5,hx:0,s1:92,s2:E(80,98,q),neck:E(84,98,q),twist:E(-40,34,q),bend:E(10,-8,q),
      legL:FT(.36,0,.14,{kp:[1,.1]}),legR:[0,-90,-8,4,0,"up","floor"],
      armL:{front:hL,both:true,pelvis:true,pole:[.6,-1,.7],hand:"gripM"},armR:{front:hR,both:true,pelvis:true,pole:[.6,-1,.7],hand:"gripM"},effort:.5+.5*q});} },
@@ -786,8 +788,8 @@ const EX=[
    segs:[SEG(1,"work","Lunge out","Breathe in",[0,1]),SEG(.3,"hold","Bottom","Chest up",[1,1]),SEG(1,"return","Push back","Breathe out",[1,0]),SEG(.3,"rest","Stand","",[0,0])],
    props:{db:"goblet"},
    pose:(u,s)=>{const q=ease(u),lift=s.k==="work"||s.k==="return"?.07*bump(u):0;
-     return ST({roll:-90,hipH:E(UP,.52,q),hx:E(0,-.1,q),hz:E(0,-.46,q),s1:E(90,68,q),s2:E(90,74,q),neck:E(90,84,q),
-       legL:FT(0,0,.14,{kp:[1,.3]}),legR:FT(0,lift,E(.14,.8,q),{kp:[.7,.8],turn:14}),
+     return ST({roll:-90,hipH:E(UP,.57,q),hx:E(0,-.1,q),hz:E(0,-.59,q),s1:E(90,68,q),s2:E(90,74,q),neck:E(90,84,q),   /* big step, sit back into the hip: the other leg stays long */
+       legL:FT(0,0,.14,{kp:[1,.3]}),legR:FT(0,lift,E(.14,1.0,q),{kp:[1,.4],turn:14}),
        armL:{front:[.31,-.01,.035],both:true},armR:{front:[.31,-.01,-.035],both:true},effort:.4+.6*q});} },
 
  { name:"Dead Bug Pullover March", say:"Dead bug pullover marches with weight", grp:"b1m", kind:"core", level:"INT", front:1, pin:"back", px:-.42, reg:[1,.2,0,.3,0,.4,0,0], cam:{x:.05,y:.4,d:3.5},
@@ -826,7 +828,7 @@ const EX=[
    segs:[SEG(.6,"work","Circle out","Pelvis level",[0,.5]),SEG(.6,"work","Circle round","Steady",[.5,1])],
    props:{band:["ankleL",[-.5,.02,.25]]},
    pose:u=>{const th=2*Math.PI*u,a=36+12*Math.cos(th),lat=18+12*Math.sin(th);
-     return ST({hipH:.87,hx:-.03,hz:-.07,s1:88,s2:90,neck:90,legR:FT(0,0,.04,{kp:[1,0]}),legL:[a,a,22,lat],armL:HIPS,armR:HIPS,effort:.6});} },
+     return ST({hipH:.88,hx:-.03,hz:-.07,s1:88,s2:90,neck:90,legR:FT(0,0,.04,{kp:[1,0]}),legL:[a,a,22,lat],armL:HIPS,armR:HIPS,effort:.6});} },
  /* ============================== Weeks 1 to 8, Wednesday ============================== */
  { name:"Plie Squat Bicep Curl", say:"Plié squat with bicep curl", grp:"b1w", kind:"strength", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.2,0,.6,.8,0,.6,0,.8], cam:{x:0,y:.86,d:5},
    dose:"10–15 reps", tempo:"1 s down, 0.8 s curl, 0.6 s lower, 1 s up", rest:"15 s to the next drill", def:[1,10,15],
@@ -850,7 +852,7 @@ const EX=[
    segs:[SEG(1.2,"work","Squat","Breathe in",[0,1]),SEG(.3,"hold","Bottom","Knee over the toes",[1,1]),SEG(1,"work","Stand","Breathe out",[1,0]),SEG(.3,"rest","Top","",[0,0])],
    props:{boxes:[{s:[.6,.2,.5],at:[-.15,0,0],c:0x6d7a8c}]},
    pose:u=>{const q=ease(u),arm={a:[E(12,78,q),E(14,80,q)],lat:8,hand:{palm:[0,0,-1],open:true}};
-     return ST({hipH:.2+E(UP,.6,q),hx:E(.02,-.12,q),hz:-.05,s1:E(90,66,q),s2:E(90,72,q),neck:E(90,82,q),legL:FT(0,0,.05,{on:.2,kp:[1,.1]}),legR:[E(16,62,q),E(10,46,q),E(68,50,q),4],armL:arm,armR:arm,effort:.4+.6*q});} },
+     return ST({hipH:.2+E(UP,.62,q),hx:E(.02,-.17,q),hz:-.05,s1:E(90,60,q),s2:E(90,66,q),neck:E(90,78,q),legL:FT(0,0,.05,{on:.2,kp:[1,.1]}),legR:[E(16,62,q),E(10,46,q),E(68,50,q),4],armL:arm,armR:arm,effort:.4+.6*q});} },
 
  { name:"Copenhagen Plank Dip", say:"Copenhagen plank dips", grp:"b1w", kind:"core", level:"ADV", front:1, pin:"elbow", pinSide:"R", px:-.52, calRx:"_R_(Forearm|Hand|Finger)", reg:[.3,.6,.3,.2,0,0,0,1], cam:{x:.15,y:.6,d:4.5},
    perSide:true, sides:2, unit:"dips per side", dose:"25–50 dips per side", tempo:"1.2 s up, 1.8 s down", rest:"15 s to the next drill", def:[1,25,15],
@@ -896,9 +898,9 @@ const EX=[
           "Keep the knee soft and the hips level. Finish the hops, then change legs."],
    fault:"big slow jumps with a deep knee bend. Think of a bouncing ball, not a squat jump.",
    segs:[SEG(.22,"work","Push","Quick",[0,1],"gnd"),SEG(.28,"work","Air","Quiet landing",[0,1],"air")],
-   pose:(u,s)=>{const g=s.p==="gnd",lift=g?0:.12*bump(u),dip=g?.05*bump(u):0,toe=g?.05*u*u:.05*(1-u);
+   pose:(u,s)=>{const g=s.p==="gnd",lift=g?0:.12*bump(u),dip=g?.02*bump(u):0,toe=g?.05*u*u:.05*(1-u);   /* a shallow dip: the ankle does the hop, the knee stays soft */
      const arm={a:[-12,78],lat:7,hand:{palm:[0,0,-1],open:true}};
-     return ST({hipH:UP-.03-dip,hx:.02,hz:-.06,lift,s1:88,s2:90,neck:92,legL:FT(0,lift+toe,.05,{heel:true,kp:[1,0]}),legR:[-8,-100,-10,3],armL:arm,armR:arm,effort:.7});} },
+     return ST({hipH:UP-.01-dip,hx:.02,hz:-.06,lift,s1:88,s2:90,neck:92,legL:FT(0,lift+toe,.05,{heel:true,kp:[1,0]}),legR:[-8,-100,-10,3],armL:arm,armR:arm,effort:.7});} },
 
  { name:"Single Leg Sit to Stand", say:"Single leg sit down on a chair, stand on two", grp:"b1w", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.2,0,.7,1,0,0,0,0], cam:{x:-.05,y:.88,d:5.2},
    perSide:true, sides:2, dose:"10–15 reps per leg", tempo:"1.5 s down, 1 s up", rest:"15 s to the next drill", def:[1,10,15],
@@ -946,7 +948,7 @@ const EX=[
    fault:"collapsing the chest to reach the floor, or the stance knee rolling inward.",
    segs:[SEG(1.5,"work","Lower","Breathe in",[0,1]),SEG(.3,"hold","Knee touch","Light touch",[1,1]),SEG(1.2,"work","Stand","Breathe out",[1,0]),SEG(.3,"rest","Top","",[0,0])],
    pose:u=>{const q=ease(u),arm={a:[E(10,88,q),E(12,90,q)],lat:8,hand:{palm:[0,0,-1],open:true}};
-     return ST({hipH:E(UP,.31,q),hx:E(0,-.1,q),hz:-.05,s1:E(90,48,q),s2:E(90,56,q),neck:E(90,76,q),legL:FT(0,0,.06,{kp:[1,.1]}),legR:[E(-6,-10,q),E(-96,-136,q),-6,4],armL:arm,armR:arm,effort:.4+.6*q});} },
+     return ST({hipH:E(UP,.40,q),hx:E(0,-.18,q),hz:-.05,s1:E(90,40,q),s2:E(90,48,q),neck:E(90,70,q),legL:FT(0,0,.06,{kp:[1,.1]}),legR:[E(-6,30,q),E(-96,-125,q),-6,4],   /* a skater squat: hinge forward, hips back, the free knee lands behind the stance heel */armL:arm,armR:arm,effort:.4+.6*q});} },
 
  { name:"Banded Hip Abduction", say:"Hip abductions with band", grp:"b2m", kind:"core", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[.3,.2,1,.2,0,0,0,.2], cam:{x:0,y:.92,d:5},
    perSide:true, sides:2, dose:"25–50 reps per leg", tempo:"0.8 s out, 0.8 s in", rest:"15 s to the next drill", def:[1,25,15],
@@ -957,7 +959,7 @@ const EX=[
    fault:"leaning the trunk away to get the leg higher, or the toes turning out. Small range, level hips.",
    segs:[SEG(.8,"work","Swing out","Pelvis level",[0,1]),SEG(.8,"return","Back in","Control it",[1,0])],
    props:{band:["ankleL","ankleR"]},
-   pose:u=>{const q=ease(u);return ST({roll:-90,hipH:.87,hx:0,hz:-.06,s1:90,s2:90,neck:90,legR:FT(0,0,.06,{kp:[1,0]}),legL:[18,-10,"flat",E(8,40,q),0,"down"],armL:HIPS,armR:HIPS,effort:.5+.5*q});} },
+   pose:u=>{const q=ease(u);return ST({roll:-90,hipH:.885,hx:0,hz:-.06,s1:90,s2:90,neck:90,legR:FT(0,0,.06,{kp:[1,0]}),legL:[10,10,"flat",E(8,40,q),0,"down"],armL:HIPS,armR:HIPS,effort:.5+.5*q});} },
 
  { name:"Gorilla Row Snap Jump", say:"Gorilla row and snap jump with two weights", grp:"b2m", kind:"strength", level:"ADV", body:true, front:1, pin:"hipsH", px:0, reg:[.5,0,.3,.4,0,.9,.6,0], cam:{x:.1,y:.6,d:4.8},
    dose:"10–15 reps", tempo:"0.5 s jump in, 1 s per row, 0.6 s jump out", rest:"15 s to the next drill", def:[1,10,15],
@@ -987,7 +989,7 @@ const EX=[
    segs:[SEG(1.2,"work","Open the hip","Rotate from the hip",[0,1],"open"),SEG(1.2,"work","Close the hip","Hip turns down",[0,1],"close")],
    props:{db:"goblet"},
    pose:(u,s)=>{const q=ease(u),roll=s.p==="open"?E(-18,36,q):E(36,-18,q);
-     return ST({hipH:.84,hx:-.12,hz:0,s1:22,s2:26,neck:44,roll,legR:FT(0,0,0,{kp:[1,.1],fwdW:[1,0,0]}),legL:[-3,-3,24,4],armL:{front:[.3,-.02,.035],both:true},armR:{front:[.3,-.02,-.035],both:true},effort:.55+.45*Math.abs(roll)/36});} },
+     return ST({hipH:.88,hx:-.10,hz:0,s1:22,s2:26,neck:44,roll,legR:FT(0,0,0,{kp:[1,.1],fwdW:[1,0,0]}),legL:[-3,-3,24,4],armL:{front:[.3,-.02,.035],both:true},armR:{front:[.3,-.02,-.035],both:true},effort:.55+.45*Math.abs(roll)/36});} },
 
  { name:"Weighted Star Crunch", say:"Weighted star crunch", grp:"b2m", kind:"core", level:"INT", front:1, pin:"hips", px:.05, calSkipArms:true, calSkipLegs:true, cal2:true, reg:[1,.7,0,.2,0,.3,0,0], cam:{x:0,y:.44,d:3.7},
    dose:"25–50 reps", tempo:"1 s up, 0.8 s down, alternating", rest:"15 s to the next drill", def:[1,25,15],
@@ -1055,7 +1057,7 @@ const EX=[
    segs:[SEG(1.2,"work","Hinge","Breathe in",[0,1],"hinge"),SEG(.3,"hold","Bottom","Hips square",[1,1],"hinge"),SEG(1,"work","Stand","Breathe out",[1,0],"up"),SEG(.6,"work","Drive the knee","Balance",[0,1],"drive"),SEG(.5,"return","Lower","",[1,0],"lower")],
    props:{db:["L"]},
    pose:(u,s)=>{const q=ease(u),h=(s.p==="hinge"||s.p==="up")?q:0,k=(s.p==="drive"||s.p==="lower")?q:0;
-     return ST({hipH:E(UP-.005,.82,h),hx:E(0,-.12,h),hz:-.05,s1:E(90,20,h),s2:E(90,26,h),neck:E(90,44,h),legR:FT(0,0,0,{kp:[1,.1]}),legL:[E(3,-5,h)-12*bump(h)+95*k,E(-24,-5,h)-12*bump(h)+8*k,[E(E(.8,-1,h),.6,k),E(E(-.5,-.1,h),-.8,k),0],3,0,"down"],
+     return ST({hipH:E(UP-.005,.86,h),hx:E(0,-.13,h),hz:-.05,s1:E(90,20,h),s2:E(90,26,h),neck:E(90,44,h),legR:FT(0,0,0,{kp:[1,.1]}),legL:[E(3,-5,h)-12*bump(h)+95*k,E(-24,-5,h)-12*bump(h)+8*k,[E(E(.8,-1,h),.6,k),E(E(-.5,-.1,h),-.8,k),0],3,0,"down"],
        armL:{a:[[0,-1,0],[0,-1,0]],hand:"gripM"},armR:HIPS,effort:.5+.5*Math.max(h,k)});} },
 
  { name:"Leaning Toe Raises", say:"Leaning toe raises", grp:"b2w", kind:"strength", level:"BEG", body:true, front:1, pin:"hipsH", px:0, reg:[0,0,0,.2,1,0,0,0], cam:{x:-.05,y:.95,d:5.2},
@@ -1068,7 +1070,7 @@ const EX=[
    segs:[SEG(.8,"work","Toes up","Breathe out",[0,1]),SEG(.3,"hold","Top","Hold",[1,1]),SEG(.8,"return","Toes down","Slowly",[1,0]),SEG(.2,"rest","Bottom","",[0,0])],
    props:{boxes:[{s:[1.3,1.5,.14],at:[-.34,0,0],c:0xe3e7ec}]},
    pose:u=>{const q=ease(u),arm={a:[2,2],lat:7,hand:{palm:[0,0,-1],open:true}};
-     return ST({hipH:.878,hx:-.05,s1:100,s2:99,neck:96,legL:FT(0,0,.12,{toeUp:32*q,kp:[1,0]}),legR:FT(0,0,.12,{toeUp:32*q,kp:[1,0]}),armL:arm,armR:arm,effort:.5+.5*q});} },
+     return ST({hipH:.868,hx:-.05,s1:100,s2:99,neck:96,legL:FT(0,0,.12,{toeUp:26*q,kp:[1,0]}),legR:FT(0,0,.12,{toeUp:26*q,kp:[1,0]}),armL:arm,armR:arm,effort:.5+.5*q});} },
 
  { name:"Low Lateral Squat Transfer", say:"Low lateral squat transfers", grp:"b2w", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.2,0,.6,.8,0,0,0,1], cam:{x:0,y:.74,d:5},
    perSide:true, dose:"10–15 reps per leg", tempo:"1.2 s each way", rest:"15 s to the next drill", def:[1,10,15],
@@ -1078,7 +1080,7 @@ const EX=[
           "Keep transferring side to side. Each transfer is one rep for that leg."],
    fault:"the hips rising in the middle of the transfer, or the straight-leg foot rolling onto its side.",
    segs:[SEG(1.2,"work","Transfer","Stay low",[0,1],"toL"),SEG(1.2,"work","Transfer back","Stay low",[1,0],"toL")],
-   pose:u=>{const q=ease(u);return ST({roll:-90,hipH:.48,hx:-.1,hz:E(-.26,.26,q),s1:72,s2:78,neck:86,legL:FT(0,0,.42,{turn:12,kp:[.6,.9]}),legR:FT(0,0,.42,{turn:12,kp:[.6,.9]}),
+   pose:u=>{const q=ease(u);return ST({roll:-90,hipH:.54,hx:-.1,hz:E(-.27,.27,q),s1:72,s2:78,neck:86,legL:FT(0,0,.46,{turn:12,kp:[1,.3]}),legR:FT(0,0,.46,{turn:12,kp:[1,.3]}),   /* wide enough for the far leg to be long, the knees over the feet */
      armL:{front:[.2,.02,.03],both:true},armR:{front:[.2,.02,-.03],both:true},effort:.75});} },
 
  { name:"Elevated Lunge Tap Back and Side", say:"Elevated lunge, tap back and side to side", grp:"b2w", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.3,0,.8,1,.2,0,0,.3], cam:{x:0,y:.92,d:5.2},
@@ -1093,7 +1095,7 @@ const EX=[
    pose:(u,s)=>{const q=ease(u),bk=s.p==="back",fx=bk?E(-.05,-.48,q):-.05,fz=bk?.14:E(.14,.42,q);   /* taps the free foot can actually reach from a 20 cm step: the standing knee bends to meet them */
      /* the free foot stays high until it is clear of the step, then drops: a pointed toe tap behind, a flat tap to the side */
      const fy=bk?E(.3,.13,sstep(.62,1,q))+.06*bump(u):E(.3,0,sstep(.35,1,q))+.06*bump(u),pt=bk?E(.3,1,sstep(.5,1,q)):.3*Math.min(1,Math.max(0,(fy-.02)/.08));
-     return ST({hipH:.2+.74-.17*q,hx:0,hz:-.06,s1:E(90,80,q),s2:E(90,84,q),neck:90,legL:FT(0,0,.05,{on:.2,kp:[1,.1]}),legR:FT(fx,fy,fz,{point:pt,kp:[1,.2]}),armL:HIPS,armR:HIPS,effort:.5+.5*q});} },
+     return ST({hipH:.2+.74-.15*q,hx:E(-.02,-.13,q),hz:-.06,s1:E(90,80,q),s2:E(90,84,q),neck:90,legL:FT(0,0,.05,{on:.2,kp:[1,.1]}),legR:FT(fx,fy,fz,{point:pt,kp:[1,.2]}),armL:HIPS,armR:HIPS,effort:.5+.5*q});} },
 
  { name:"Cobra to Downward Dog Foot Taps", say:"Cobra to downward dog with foot taps", grp:"b2w", kind:"core", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.5,.2,.2,0,0,.6,.5,0], cam:{x:-.05,y:.5,d:4.6},
    dose:"25–50 reps", tempo:"1 s to the dog, 0.8 s tap, 0.8 s back, 1 s to cobra", rest:"15 s to the next drill", def:[1,25,15],
@@ -1138,7 +1140,7 @@ EX.forEach(e=>{e.total=e.segs.reduce((s,x)=>s+x.d,0);});
 
 
 /* ---------------------------------------------------------------- natural motion (per view: v.natural) */
-const NAT={on:(()=>{try{const v=localStorage.getItem("mar.natural.v1");return v==null?true:JSON.parse(v);}catch(e){return true;}})(),ease:true,settle:true,shift:true,breath:true,head:true,OS:.025,vary:true,lag:.05,balance:true};
+const NAT={on:(()=>{try{const v=localStorage.getItem("mar.natural.v1");return v==null?true:JSON.parse(v);}catch(e){return true;}})(),ease:true,settle:true,shift:true,breath:true,head:true,OS:.025,vary:true,lag:.05,balance:true,gaze:true,hands:true};
 /* a per-rep random vector in [-1,1], fixed for the rep, blended across the rep boundary */
 function repNoise(ex,rep,k){let x=(rep*9301+k*49297+ex.name.length*233)|0;x=Math.imul(x^(x>>>15),2246822519);x=Math.imul(x^(x>>>13),3266489917);x^=x>>>16;return ((x>>>0)%2000)/1000-1;}
 const natOf=v=>v.natural===undefined?NAT.on:!!v.natural;
@@ -1178,13 +1180,29 @@ function naturalize(ex,P,d,t,Tl,v){
     else if(v.natShift){v.natShift*=.8;P.hz=(P.hz||0)+v.natShift;}
   }
   if(NAT.breath){
-    const b=Math.sin(2*Math.PI*.26*Tl),hold=d.seg.k==="hold";
-    P.s2=P.s2+.7*b;P.neck=P.neck-.3*b;
+    const now=performance.now()/1000,hold=d.seg.k==="hold"||d.seg.k==="rest";
+    /* the life clock: the drill clock while it moves (so half speed slows the breath too), real time while it is frozen
+       (the player's set-up and rest blocks), where the figure settles into an idle after a moment */
+    const dtn=v.lifeN!=null?clamp(now-v.lifeN,0,.1):0;v.lifeN=now;
+    const frozen=v.lifeT!=null&&v.lifeC===Tl,dtc=(!frozen&&v.lifeC!=null&&Tl>v.lifeC&&Tl-v.lifeC<.25)?Tl-v.lifeC:dtn;
+    if(!frozen){v.lifeC=Tl;v.lifeT=now;}
+    v.lifeK=(v.lifeK||0)+dtc;v.lifeDt=dtc;const lk=v.lifeK;
+    const goal=frozen?sstep(.8,2.3,now-v.lifeT):0;
+    v.idle=v.idle==null?goal:(goal>=v.idle?goal:v.idle+(goal-v.idle)*(1-Math.exp(-dtc/.3)));   /* eases in over a couple of seconds, lets go in a third of one when the clock moves again */
+    const idle=v.idle;
+    /* breathing: faster with effort, deeper at rest; the chest lifts and the shoulders rise a touch on the inhale */
+    const eff=clamp(P.effort!=null?P.effort:.5,0,1),rate=.2+.28*eff*(1-idle);
+    v.brP=(v.brP||0)+2*Math.PI*rate*dtc;
+    const b=Math.sin(v.brP),ampW=(hold?1.3:.9)+.9*idle;v.brA=v.brA==null?ampW:v.brA+(ampW-v.brA)*(1-Math.exp(-dtc/.5));const amp=v.brA;   /* the depth eases between segments */
+    P.s2=P.s2+amp*b;P.neck=P.neck-.55*amp*b;P.shrug=(P.shrug||0)+.55*amp*(b+1);
     if(ex.pin==="hipsH"){
-      P.hx=(P.hx||0)+.003*Math.sin(2*Math.PI*.11*Tl)+.002*Math.sin(2*Math.PI*.23*Tl+1);
-      P.hz=(P.hz||0)+.0025*Math.sin(2*Math.PI*.09*Tl+2);
-      if(hold&&P.effort>.75){const tr=.0012*(P.effort-.75)/.25;P.hx+=tr*Math.sin(2*Math.PI*7.3*Tl);P.hz+=tr*Math.sin(2*Math.PI*6.1*Tl+.7);}
-    }
+      P.hx=(P.hx||0)+.003*Math.sin(2*Math.PI*.11*lk)+.002*Math.sin(2*Math.PI*.23*lk+1);
+      P.hz=(P.hz||0)+.0025*Math.sin(2*Math.PI*.09*lk+2);
+      if(hold&&P.effort>.75){const tr=.0012*(P.effort-.75)/.25;P.hx+=tr*Math.sin(2*Math.PI*7.3*Tl);P.hz+=tr*Math.sin(2*Math.PI*6.1*Tl+.7);}   /* the strain tremor keeps the drill clock: it belongs to the hold, not to a frozen set-up */
+      /* idle: the weight drifts from one foot to the other (the balance pass is told, so it holds the shifted stance instead of undoing it) */
+      v.idleZ=.014*idle*Math.sin(2*Math.PI*.085*lk+1.1);v.idleX=.004*idle*Math.sin(2*Math.PI*.06*lk);
+      P.hz+=v.idleZ;P.hx+=v.idleX;
+    }else v.idleX=v.idleZ=0;
   }
   return P;
 }
@@ -1233,7 +1251,7 @@ function faceLayer(v,P,now){
     fv3.crossVectors(hUp,hAnt).normalize();                                                              /* head's lateral axis */
     let yawCam=0;
     if(talking&&v.cam){fv2.copy(v.cam.position).sub(fv1).normalize();yawCam=Math.atan2(fv2.dot(fv3),fv2.dot(hAnt))/D;}
-    else{fv2.copy(hAnt).addScaledVector(fv3,Math.sin((sacX+(v.natYaw||0)*.6)*D)).addScaledVector(hUp,Math.sin(sacY*D)).normalize();}
+    else{fv2.copy(GZ.on?GZ.dir:hAnt).addScaledVector(fv3,Math.sin((sacX+(v.natYaw||0)*.6)*D)).addScaledVector(hUp,Math.sin(sacY*D)).normalize();}   /* the eyes finish the turn the head began (gazeFrame) */
     v.lookYaw=talking?clamp(yawCam,-14,14):0;                                                           /* the head follows part of the way, next frame */
     for(const e of F.eye){
       e.getWorldQuaternion(fq);fv3.set(1,0,0).applyQuaternion(fq);                                      /* the eye's forward axis in the world */
@@ -1241,6 +1259,32 @@ function faceLayer(v,P,now){
       if(ang>1e-3){const ax=new THREE.Vector3().crossVectors(fv3,fv2).normalize();rotW(e,ax,Math.min(ang,22*D));}
     }
   }
+}
+
+/* ---------------------------------------------------------------- gaze: where a coach looks
+   Upright: the horizon, a touch down. Hinged: the floor a couple of metres out. Plank or quadruped: the floor just past the
+   hands. A weight overhead or above the face: the weight. Lying on the back or side: as posed. The direction is smoothed in
+   real time; the neck and head take part of the turn within a limit, the eyes (faceLayer) the rest. ex.gaze:"hands" follows the hands. */
+const GZ={on:false,dir:new THREE.Vector3(),eye:new THREE.Vector3(),hm:new THREE.Vector3(),want:new THREE.Vector3(),ax:new THREE.Vector3(),hz:new THREE.Vector3()};   /* THREE.Vector3: this sits above the engine's V alias */
+function gazeFrame(v,P,ex){
+  const dt=v.lifeDt!=null?v.lifeDt:0;   /* the life clock's step (naturalize): drill time while it moves, real time when frozen */
+  head.getWorldPosition(GZ.eye);GZ.eye.addScaledVector(hUp,.07).addScaledVector(hAnt,.08);
+  SL.L.hand.getWorldPosition(GZ.hm);SL.R.hand.getWorldPosition(GZ.ax);GZ.hm.add(GZ.ax).multiplyScalar(.5);
+  GZ.ax.copy(GZ.hm).sub(GZ.eye);const hd=GZ.ax.length();GZ.ax.normalize();
+  const up=cUp.y,ant=cAnt.y,side=Math.abs(cLat.y),prop=!!(ex.props&&ex.props.db),mode=ex.gaze||"auto",W=GZ.want;let lim=14;
+  GZ.hz.copy(hAnt);GZ.hz.y=0;const hl=GZ.hz.length();   /* the way the face points, flattened: a pike looks back toward the feet */
+  if(mode==="hands"||(mode==="auto"&&prop&&GZ.hm.y>GZ.eye.y+.08&&hd>.15&&GZ.ax.dot(hAnt)>0)){W.copy(GZ.ax);lim=10;}
+  else if(mode==="auto"&&side<.7&&ant<=.6&&hl>.25){
+    /* hands on the floor: the floor half a metre out. Hinged: the floor 1.5 m out, blending to the horizon (a touch down) as the trunk comes upright */
+    const pf=ex.handSup?Math.min(Math.atan2(FLOOR_TOP-GZ.eye.y,.5),-40*D):Math.atan2(FLOOR_TOP-GZ.eye.y,1.5),w=ex.handSup?0:sstep(.3,.75,up),pitch=pf+(-4*D-pf)*w;
+    W.copy(GZ.hz).multiplyScalar(Math.cos(pitch)/hl);W.y=Math.sin(pitch);
+  }else W.copy(hAnt);
+  if(!v.gz){v.gz=W.clone();v.gzL=lim;}else{const k=1-Math.exp(-dt/.28);v.gz.lerp(W,k).normalize();v.gzL+=(lim-v.gzL)*k;}
+  const ang=Math.acos(clamp(hAnt.dot(v.gz),-1,1));
+  GZ.dir.copy(v.gz);
+  if(ang>1e-3){GZ.ax.crossVectors(hAnt,v.gz).normalize();const a=Math.min(ang*.6,v.gzL*D);rotW(head,GZ.ax,a);hAnt.applyAxisAngle(GZ.ax,a);hUp.applyAxisAngle(GZ.ax,a);   /* the head only: the clavicles hang off the neck bone in this rig */
+    const rem=ang-a;if(rem>12*D)GZ.dir.copy(hAnt).applyAxisAngle(GZ.ax,12*D);}   /* the eyes go at most 12 degrees past the head */
+  GZ.on=true;
 }
 /* the motion layer: per-rep offsets, distal lag, balance */
 function motionLayer(ex,P,d,t,Tl,v,rep,sh){
@@ -1250,7 +1294,9 @@ function motionLayer(ex,P,d,t,Tl,v,rep,sh){
     if(P.hx!=null||ex.pin==="hipsH")P.hx=(P.hx||0)+.008*n(3);
     if(P.hz!=null||ex.pin==="hipsH")P.hz=(P.hz||0)+.005*n(4);
     if(P.s1!=null)P.s1+=1.2*n(5);if(P.s2!=null)P.s2+=1.5*n(6);if(P.neck!=null)P.neck+=2*n(7);
-  }
+    LIFE.arm.L.a0=-.8+.8*n(8);LIFE.arm.L.a1=-1.4+n(9);LIFE.arm.L.lat=.9+.6*n(10);LIFE.arm.L.el=.6+.8*n(11);
+    LIFE.arm.R.a0=1+.8*n(12);LIFE.arm.R.a1=1.6+n(13);LIFE.arm.R.lat=-.7+.6*n(14);LIFE.arm.R.el=-.4+.8*n(15);
+  }else{LIFE.arm.L.a0=-.8;LIFE.arm.L.a1=-1.4;LIFE.arm.L.lat=.9;LIFE.arm.L.el=.6;LIFE.arm.R.a0=1;LIFE.arm.R.a1=1.6;LIFE.arm.R.lat=-.7;LIFE.arm.R.el=-.4;}
   if(NAT.lag>0&&!ex.handSup&&!/hand|elbow|forearm|wrist/i.test(ex.pin||"")){   /* holds and rests included: the lag stays inside the segment, so a static segment is unchanged and there is no jump on entering it */
     /* the arms and the head trail the trunk: evaluate them a few tens of milliseconds back (less when a weight is held) */
     const heavy=(ex.prop&&ex.prop!=="band")?.55:1,dt=NAT.lag*heavy/ex.total;let t2=((t-dt)%1+1)%1,d2=drive(ex,t2,true,sh);
@@ -1275,7 +1321,7 @@ function balancePass(ex,P,v,Tl){
   for(const n in MASS){const b=bone[n];if(!b)continue;b.getWorldPosition(balV);const c=b.children[0];if(c&&c.isBone){c.getWorldPosition(balS);balV.lerp(balS,.5);}balC.addScaledVector(balV,MASS[n]);m+=MASS[n];}
   balC.divideScalar(m);
   balS.set(0,0,0);for(const s of planted){SL[s].foot.getWorldPosition(balV);SL[s].toe.getWorldPosition(t1);balV.lerp(t1,.45);balS.add(balV);}for(const k of knees)balS.add(k);balS.divideScalar(planted.length+knees.length);
-  balS.sub(balC);const rate=(planted.length+knees.length)===1?2.5:.8,lim=.2*dt;   /* the residual closes with a 0.4 s time constant on one support (slower on two), never faster than 20 cm/s */
+  balS.addScaledVector(fwdH,v.idleX||0).addScaledVector(latH,v.idleZ||0).sub(balC);const rate=(planted.length+knees.length)===1?2.5:.8,lim=.2*dt;   /* the residual closes with a 0.4 s time constant on one support (slower on two), never faster than 20 cm/s */
   if(!v.bal){v.bal={x:0,z:0};v.balG={x:0,z:0};}const g=v.balG;g.x+=clamp(balS.dot(fwdH)*rate*dt,-lim,lim);g.z+=clamp(balS.dot(latH)*rate*dt,-lim,lim);
   g.x=clamp(g.x,-.08,.08);g.z=clamp(g.z,-.1,.1);follow();
 }
@@ -2526,7 +2572,7 @@ function skinMat(map,nmap,withGlow){
 
 /* ---------------------------------------------------------------- skeleton driver */
 const bone={},rest=[],meshes=[],SL={},restMap=new Map();
-let root,sp1,sp2,neck,head,SIDES=[],QR0INV=new Q(),ROOTQ=new Q(),ANKLE_H=.09,FOOT_PITCH=-25,WRIST_H=.045,FOOT_SIDE=.045;
+let root,sp1,sp2,neck,head,SIDES=[],QR0INV=new Q(),ROOTQ=new Q(),ANKLE_H=.09,FOOT_PITCH=-25,WRIST_H=.045,FOOT_SIDE=.045,TOE_DIP=0;
 const t1=new V(),t2=new V(),t3=new V(),t4=new V(),t5=new V(),qa=new Q(),qb=new Q(),qc=new Q(),qI=new Q(),m4=new THREE.Matrix4();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,sstep=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);};
 
@@ -2571,12 +2617,12 @@ function flatThumb(S){if(!S.thumb)return;palmNormal(S,pn);S.hand.getWorldPositio
   const side=t3.addScaledVector(pn,-t3.dot(pn)).addScaledVector(t2,-t3.dot(t2));if(side.lengthSq()<1e-8)return;side.normalize();
   dv.copy(t2).multiplyScalar(.55).addScaledVector(side,.75).addScaledVector(pn,-.2).normalize();if(dv.y<-.05){dv.y=-.05;dv.normalize();}   /* never into the floor while the hand tilts between poses */
   aim(S.thumb[0],S.thumb[1],dv);aim(S.thumb[1],S.thumb[2],dv);} /* negative curl straightens the relaxed fingers so they lie on the floor */
-function curlFingers(S,amt,w){
+function curlFingers(S,amt,w,ff){
   if(!amt)return;
   S.f1.getWorldPosition(t3);S.f4.getWorldPosition(t4);kn.copy(t4).sub(t3).normalize();
   S.hand.getWorldPosition(t1);S.f2.getWorldPosition(t2);t2.sub(t1).normalize();palmNormal(S,pn);
   const sg=cr.crossVectors(kn,t2).dot(pn)>0?1:-1,axis=kn.clone();
-  const FF=amt>=.9?[.93,1,1.02,1.07]:[1,1,1,1];
+  const FF=ff||(amt>=.9?[.93,1,1.02,1.07]:[1,1,1,1]);
   S.curl.forEach((ch,fi)=>ch.forEach((b,i)=>rotW(b,axis,sg*amt*FF[fi]*(w?w[i]:1)*[52,78,58][i]*D)));
 }
 const effortNow=()=>clamp((glow.value-.18)/.82,0,1);
@@ -2607,6 +2653,19 @@ function limbIK(up,mid,end,l1,l2,target,pole,soft){
 const Xp=new V(),Yp=new V(),Zp=new V(),SAG=new V(),cUp=new V(),cAnt=new V(),cLat=new V(),hUp=new V(),hAnt=new V(),qT=new Q(),dv=new V(),pp=new V(),outv=new V(),wv=new V();
 const vec=(a,o)=>o.set(a[0],a[1],a[2]).normalize();
 /* hand:"gripM" palm medial, "gripU" palm up, "gripD" palm down, {palm:[ant,up,out]} any direction; all curl the fingers round a handle */
+/* LIFE: the natural layer's hands and arms. A free hand settles into a light curl, the little finger most and the index least,
+   the thumb resting beside the index a little in front of the palm; the two hands differ a touch. A hanging arm keeps a soft
+   elbow, and the free arms are never quite symmetric (static per side, plus the rep's own shuffle, set by the motion layer). */
+const LIFE={on:true,elbow:true,asym:true,relax:true,zero:{a0:0,a1:0,lat:0,el:0},arm:{L:{a0:-.8,a1:-1.4,lat:.9,el:.6},R:{a0:1,a1:1.6,lat:-.7,el:-.4}},curl:{L:.27,R:.31}};
+const rhF=new V(),rhS=new V();
+function relaxHand(S){
+  if(!LIFE.on||!LIFE.relax){curlFingers(S,-.2);return;}
+  curlFingers(S,LIFE.curl[S.side],[1,1,.85],[.78,.92,1.06,1.22]);relaxThumb(S);
+}
+function relaxThumb(S){if(!S.thumb)return;palmNormal(S,pn);S.hand.getWorldPosition(t1);S.f2.getWorldPosition(rhF);rhF.sub(t1).normalize();S.f1.getWorldPosition(rhS);rhS.sub(t1);
+  rhS.addScaledVector(pn,-rhS.dot(pn)).addScaledVector(rhF,-rhS.dot(rhF));if(rhS.lengthSq()<1e-8)return;rhS.normalize();
+  dv.copy(rhF).multiplyScalar(.7).addScaledVector(rhS,.5).addScaledVector(pn,.3).normalize();aim(S.thumb[0],S.thumb[1],dv);
+  dv.copy(rhF).multiplyScalar(.75).addScaledVector(rhS,.25).addScaledVector(pn,.42).normalize();aim(S.thumb[1],S.thumb[2],dv);}
 function handMode(S,Ar,out){
   const hm=Ar.hand;if(!hm)return;
   if(hm==="gripM")grip(S,wv.copy(out).negate());
@@ -2614,7 +2673,7 @@ function handMode(S,Ar,out){
   else if(hm==="gripD")grip(S,wv.copy(cUp).negate());
   else if(hm==="gripA")grip(S,wv.copy(cAnt));
   else if(hm.palm){wv.set(0,0,0).addScaledVector(cAnt,hm.palm[0]).addScaledVector(cUp,hm.palm[1]).addScaledVector(out,hm.palm[2]).normalize();
-    if(hm.open){palmTo(S,wv,.6);curlFingers(S,-.2);}else grip(S,wv);}
+    if(hm.open){palmTo(S,wv,.6);relaxHand(S);}else grip(S,wv);}
 }
 /* roll the foot about its own axis so the top of the foot faces up (the IK only fixes where the foot points) */
 const lvA=new V(),lvB=new V(),lvC=new V(),pkv=new V();
@@ -2631,6 +2690,7 @@ function pinPos(ex,out){
   const a=SIDES[0],b=SIDES[1],k=ex.pin==="bar"?"f2":ex.pin==="elbows"?"fa":ex.pin==="shoulders"?"ua":"hand";
   a[k].getWorldPosition(out);b[k].getWorldPosition(t1);return out.add(t1).multiplyScalar(.5);
 }
+const gdV=new V(),GIRDLE={on:true,e:18,p:12,r:8};
 function applyPose(ex,P,u,place){
   for(const r of rest){r.b.quaternion.copy(r.q);r.b.position.copy(r.p);}
   const tilt=ex.tilt||0,f=ex.front,th=(P.s1+tilt)*D,near=f>0?"R":"L";
@@ -2651,6 +2711,7 @@ function applyPose(ex,P,u,place){
   if(P.bend){const a=P.bend*D;rotW(sp1,cAnt,a/2);rotW(sp2,cAnt,a/2);cUp.applyAxisAngle(cAnt,a);cLat.applyAxisAngle(cAnt,a);}
   const nk=(P.neck-P.s2)*D;wv.copy(cLat).multiplyScalar(-f);
   rotW(neck,wv,nk/2);rotW(head,wv,nk/2);hUp.copy(cUp).applyAxisAngle(wv,nk);hAnt.copy(cAnt).applyAxisAngle(wv,nk);
+  if(P.shrug){const a=P.shrug*D;for(const S of SIDES)if(S.clav)rotW(S.clav,cAnt,(S.side==="L"?1:-1)*a);}   /* shoulders rise (breathing, effort) */
 
   const legOf=S=>P["leg"+S.side]||(S.side===near?P.legN:(P.legF||P.legN));
   const armOf=S=>P["arm"+S.side]||(S.side===near?P.armN:(P.armF||P.armN));
@@ -2667,28 +2728,42 @@ function applyPose(ex,P,u,place){
   if(ex.body){BX.copy(cUp).negate();BY.copy(cAnt);}
   const late=[];
   /* arm specs in the body frame (a, cd, reach). IK specs and blends are solved after the root is placed */
+  function girdle(S,d,press){   /* d: the upper arm's direction in the world; press: a hand planted on the floor */
+    if(!GIRDLE.on)return;
+    const sg=S.side==="L"?1:-1,lift=d.dot(cUp),fwd=d.dot(cAnt),phi=Math.acos(clamp(-lift,-1,1))/D;
+    /* elevation: nothing until the arm passes 50 degrees, then the shoulder joint rises, up to ~4.5 cm overhead;
+       protraction with the arm's forward component (a reach forward, up to ~3 cm; a planted hand only a little), retraction with
+       its backward component (a pull back, up to ~2 cm): both read straight off the direction, so an arm overhead or out to the side has neither */
+    const e=GIRDLE.e*sstep(50,175,phi),p=fwd>0?GIRDLE.p*sstep(.3,.95,fwd)*(press?.3:1):-GIRDLE.r*sstep(0,.4,-fwd);
+    if(e)rotW(S.clav,cAnt,sg*e*D);if(p)rotW(S.clav,cUp,-sg*p*D);
+  }
   function armEarly(S,Ar){
     outv.copy(cLat).multiplyScalar(S.side==="L"?1:-1);
     if(Ar.cd){
       dv.set(0,0,0).addScaledVector(outv,Ar.cd[0]).addScaledVector(cUp,Ar.cd[1]).addScaledVector(cAnt,Ar.cd[2]).normalize();
-      aim(S.ua,S.fa,dv);aim(S.fa,S.hand,dv);return;
+      girdle(S,dv);aim(S.ua,S.fa,dv);aim(S.fa,S.hand,dv);return;
     }
     if(Ar.reach){
       SIDES[0].toe.getWorldPosition(t3);SIDES[1].toe.getWorldPosition(t4);t3.add(t4).multiplyScalar(.5);S.ua.getWorldPosition(t4);
       let ang=Math.atan2(t3.y-t4.y,t3.x-t4.x)/D;
       if(Ar.from!==undefined){let dl=ang-Ar.from;while(dl>180)dl-=360;while(dl<-180)dl+=360;ang=Ar.from+dl*Ar.k;}
-      dirp(ang,Ar.lat,outv,dv);const lift=Math.max(0,dv.dot(cUp));if(lift>0)aim(S.clav,S.ua,dv,.24*lift);
+      dirp(ang,Ar.lat,outv,dv);girdle(S,dv);
       aim(S.ua,S.fa,dv);aim(S.fa,S.hand,dv);return;
     }
     const fa=(Ar.floor&&ex.armAdj&&ex.armAdj[S.side])||0;   /* an arm lying on the floor: pitched onto it by the calibration */
-    const d0=Array.isArray(Ar.a[0])?vec(Ar.a[0],dv):dirp(Ar.a[0]+fa,Ar.lat,outv,dv);
-    const lift=Math.max(0,d0.dot(cUp));if(lift>0)aim(S.clav,S.ua,d0,.24*lift);
+    const AV=LIFE.on&&LIFE.asym?LIFE.arm[S.side]:LIFE.zero,n0=typeof Ar.a[0]==="number",n1=typeof Ar.a[1]==="number";
+    let a0=n0?Ar.a[0]+fa+AV.a0:0,a1=n1?Ar.a[1]+fa+AV.a1:0;const lat=(Ar.lat||0)+AV.lat,latF=(Ar.latF!=null?Ar.latF:(Ar.lat||0))+AV.lat;
+    if(n0&&n1&&LIFE.on&&LIFE.elbow&&!Ar.floor&&Ar.hand!=="flat"&&Ar.hand!=="reach"){   /* a hanging arm keeps a soft elbow: a smooth floor under the bend, fading out overhead and behind the back */
+      const bend=a1-a0;a1=a0+bend+(7+AV.el)*(1-sstep(0,60,bend))*sstep(-60,-20,a0)*(1-sstep(120,170,a0));}   /* wide fades: a curl or a swing passes through them without a hitch */
+    const d0=n0?dirp(a0,lat,outv,dv):vec(Ar.a[0],dv);
+    girdle(S,d0,!!Ar.floor);
     aim(S.ua,S.fa,d0);
-    aim(S.fa,S.hand,Array.isArray(Ar.a[1])?vec(Ar.a[1],dv):dirp(Ar.a[1]+fa,Ar.latF!=null?Ar.latF:Ar.lat,outv,dv));
+    aim(S.fa,S.hand,n1?dirp(a1,latF,outv,dv):vec(Ar.a[1],dv));
     if(Ar.hand==="flat"){if(Ar.fdirW)vec(Ar.fdirW,wv);else wv.set(Ar.fdir[0],Ar.fdir[1],Ar.fdir[2]*(S.side===near?1:-1));flatHand(S,wv);}
     else if(Ar.hand==="grip")grip(S,cAnt);
     else if(Ar.hand==="reach"){S.fa.getWorldPosition(t3);S.hand.getWorldPosition(t4);blendHand(S,t4.sub(t3).normalize().clone(),DOWN,Ar.hw,0);}
-    else handMode(S,Ar,outv);
+    else if(Ar.hand)handMode(S,Ar,outv);
+    else if(LIFE.on&&!Ar.floor)relaxHand(S);   /* no hand mode: a free hand at rest */
   }
   for(const S of SIDES){const Ar=armOf(S);if(Ar.blend||!(Ar.cd||Ar.reach||Ar.a)){late.push([S,Ar]);continue;}armEarly(S,Ar);}
   worldBasis();
@@ -2714,7 +2789,7 @@ function applyPose(ex,P,u,place){
       /* foot:[forward, lift, outward] from the drill's anchor; on: support height (a step); kp: knee pole [forward, outward];
          turn: toes out (deg); heel: toes stay flat while the ankle lifts; toeUp: dorsiflex (deg); point: foot in the air */
       const sg=S.side==="L"?1:-1,fy=Lg.foot[1]||0,on=Lg.on||0,kp=Lg.kp||[1,0];
-      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]*HIPK).addScaledVector(latH,(Lg.foot[2]||0)*sg*HIPK);tgt.y=FLOOR_TOP+on+ANKLE_H+fy+(Lg.toeUp?.042*Math.sin(Lg.toeUp*D):0);
+      const tgt=new V().copy(ANCH).addScaledVector(fwdH,Lg.foot[0]*HIPK).addScaledVector(latH,(Lg.foot[2]||0)*sg*HIPK);tgt.y=FLOOR_TOP+on+ANKLE_H+fy-(Lg.toeUp?TOE_DIP*Math.sin(Lg.toeUp*D):0);   /* a toe raise pivots on the heel: the ankle dips by what the sole would otherwise rise (measured per figure) */
       const pole=new V().addScaledVector(fwdH,kp[0]).addScaledVector(latH,kp[1]*sg);pole.y+=(kp[2]!=null?kp[2]:.3);   /* kp:[forward, outward, up] */
       const turn=(Lg.turn||0)*sg*D,ff=Lg.fwdW?vec(Lg.fwdW,new V()):new V().copy(fwdH).multiplyScalar(Math.cos(turn)).addScaledVector(latH,Math.sin(turn));
       if(Lg.heel&&Lg.pitch==null&&Lg.pitchFrom==null){
@@ -2725,7 +2800,7 @@ function applyPose(ex,P,u,place){
          if(fy<=fa)shift=exact(fy);else if(fy>=fb)shift=shMax;else{const hh=fb-fa,u=(fy-fa)/hh,sa=exact(fa),ma=(exact(fa+1e-4)-exact(Math.max(0,fa-1e-4)))/(fa-1e-4>=0?2e-4:1e-4);shift=sa*(2*u*u*u-3*u*u+1)+hh*ma*(u*u*u-2*u*u+u)+shMax*(-2*u*u*u+3*u*u);}
          tgt.addScaledVector(ff,shift);}{const yS=FLOOR_TOP+(Lg.on||0)+TOE_H+.05*fy-S.fl*Math.sin(p1),pkw=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0),fyC=(S.fl*Math.sin(62*D)-(ANKLE_H-TOE_H))/.95,w=P.lift>0?1:Math.max(Lg.point!=null?clamp((fy-fyC+.03)/.03,0,1):clamp((fy-.09)/.05,0,1),pkw);if(yS<tgt.y)tgt.y=yS+(tgt.y-yS)*w;}   /* on the ground the toe joint keeps its floor height: a toe-stand lowers the ankle instead of floating the toes; in the air (lift) the foot hangs */
       }
-      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.03);
+      limbIK(S.th,S.calf,S.foot,S.k1,S.k2,tgt,pole,.02);   /* a shorter easing zone: a tall stance keeps the feet on the floor */
       /* point: true/false or a 0..1 weight; the pointed direction (along the shin, eased forward) is blended with the
          flat-foot pitch so a foot can leave the floor and point without a snap */
       const pk=Lg.point===true?1:(typeof Lg.point==="number"?clamp(Lg.point,0,1):0);
@@ -2788,6 +2863,7 @@ function applyPose(ex,P,u,place){
       target=sh.clone().add(new V(0,-(S.l1+S.l2)*.994,0)).lerp(wristB,k);target.y+=.05*Math.sin(Math.PI*k);
       pole=out.clone().multiplyScalar(.8).addScaledVector(cAnt,.7).addScaledVector(cUp,-.2);}
     if(target.y<CAL_ARM.minY)CAL_ARM.minY=target.y;
+    girdle(S,gdV.copy(target).sub(sh).normalize(),Ar.hand==="flat"&&target.y<FLOOR_TOP+.15);
     limbIK(S.ua,S.fa,S.hand,S.l1,S.l2,target,pole,Ar.toAnkle?.05:Ar.ik?.015:Ar.ikA?.025:Ar.tap!==undefined?.05:.035);
     if(Ar.ik&&Ar.hand==="flat"){wv.set(Ar.fdir[0],Ar.fdir[1],Ar.fdir[2]*(S.side===near?1:-1));flatHand(S,wv);}
     else if(Ar.ikA&&!Ar.toAnkle&&Ar.hand==="flat"){const tn=(Ar.turn||0)*sg*D;wv.copy(fwdH).multiplyScalar(Math.cos(tn)).addScaledVector(latH,Math.sin(tn));flatHand(S,wv);}
@@ -3007,13 +3083,13 @@ let T=0;
 function renderView(v){
   if(v.canvas.width<4||v.dialog)fit(v);
   const ex=v.ex,w=v.canvas.width,h=v.canvas.height;if(w<4||h<4)return;
-  if(!ex.cal)calibrate(ex);
+  LIFE.on=natOf(v)&&NAT.hands;if(!ex.cal)calibrate(ex);
   const nat=natOf(v),Tl=v.clock!=null?v.clock:T,t=(Tl%ex.total)/ex.total,rep=Math.floor(Tl/ex.total),vary=nat&&NAT.vary,sh=vary?repNoise(ex,rep,1):0,d=drive(ex,t,nat,sh);
   if(ex.dvOK==null)ex.dvOK=ex.segs.every((s,i)=>s.u[1]===ex.segs[(i+1)%ex.segs.length].u[0]);const dvary=vary&&ex.dvOK;   /* depth varies only where the segments chain continuously, so a scaled u never opens a gap (a circle would not close) */
   let P=ex.pose(dvary?Math.min(d.u,d.u*(1-.03*Math.max(0,repNoise(ex,rep,2)))):d.u,d.seg,t,rep);
   if(nat)P=naturalize(ex,P,d,t,Tl,v);
   if(nat)P=motionLayer(ex,P,d,t,Tl,v,rep,sh);
-  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
+  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(nat&&NAT.gaze)gazeFrame(v,P,ex);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
   const bar=ex.prop==="bar";rig.visible=bar;mat.visible=!bar;
   const asp=w/h,c=ex.cam,az=v.az*D,el=v.el*D;let widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1);
   if(v.dialog){if(!ex.box)boundsOf(ex);widen=Math.max(.8,fitDist(ex,c,asp,az,el)/c.d);}
@@ -3069,7 +3145,7 @@ const keyView=makeView(keyEl,EX[HERO]);keyView.sway=true;
   const PICK=["Squat to Handstand Clap","Squat Side Walk","Side Lunge","Kneeling Lunge Heel Raise","Plie Squat Bicep Curl","Single Leg Deadlift Knee Drive","Low Lateral Squat Transfer","Elevated Lunge Tap Back and Side","Plank Toe Reach","Single Leg Pogos"];
   const idx=PICK.map(n=>EX.findIndex(e=>e.name===n)).filter(i=>i>=0);
   const stA=$("#lab-a"),stB=$("#lab-b");stA.innerHTML=stageHTML(EX[idx[0]],true);stB.innerHTML=stageHTML(EX[idx[0]],true);
-  const vA=makeView(stA,EX[idx[0]]),vB=makeView(stB,EX[idx[0]]);vB.natural=true;
+  const vA=makeView(stA,EX[idx[0]]),vB=makeView(stB,EX[idx[0]]);vA.natural=false;vB.natural=true;
   [vA,vB].forEach(v=>{v.az=VIEWS.home[0]+8;v.el=12;v.zoom=.66;});
   const chips=$("#lab-chips");
   idx.forEach((i,k)=>{const b=document.createElement("button");b.type="button";b.textContent=EX[i].name;b.addEventListener("click",()=>{[vA,vB].forEach(v=>{v.zoom=.66;v.dirty=true;});});b.setAttribute("aria-pressed",k===0?"true":"false");
@@ -3241,6 +3317,9 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
     m.geometry.setAttribute("aMus",new THREE.BufferAttribute(mu,4));m.geometry.setAttribute("aMus2",new THREE.BufferAttribute(mu2,4));m.geometry.setAttribute("aMusN",new THREE.BufferAttribute(mn,3));MUSL.push({m,mu,mu2,mn});
   }
   ANKLE_H=footW.y-minY;TOE_H=toeW.y-minY;
+  {const S=SIDES[0],q0=S.foot.quaternion.clone(),q1=S.toe.quaternion.clone(),fl=Math.hypot(toeW.x-footW.x,toeW.z-footW.z),ff=new V((toeW.x-footW.x)/fl,0,(toeW.z-footW.z)/fl);
+    const put=deg=>{const pitch=Math.asin(clamp((TOE_H-ANKLE_H)/S.fl,-1,1))+deg*D;dv.copy(ff).multiplyScalar(Math.cos(pitch));dv.y+=Math.sin(pitch);dv.normalize();aim(S.foot,S.toe,dv);levelFoot(S,dv,1);aim(S.toe,S.toeTip,ff);scene.updateMatrixWorld(true);return lowest(n=>/L_Foot|L_Toe/.test(n)).y;};
+    const y0=put(0),y1=put(26);TOE_DIP=(y1-y0)/Math.sin(26*D);S.foot.quaternion.copy(q0);S.toe.quaternion.copy(q1);scene.updateMatrixWorld(true);}
   {const cell=.02,g=new Map(),key=(x,y,z)=>((x*73856093)^(y*19349663)^(z*83492791))|0,nm=new THREE.Matrix3(),pw=new V(),nw=new V();
     for(const e of MUSL){const m=e.m;if(!m.userData.skin)continue;const pos=m.geometry.attributes.position;nm.getNormalMatrix(m.matrixWorld);
       for(let i=0;i<pos.count;i++){pw.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);nw.set(e.mn[i*3],e.mn[i*3+1],e.mn[i*3+2]).applyMatrix3(nm).normalize();
@@ -3264,7 +3343,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   document.querySelectorAll(".stage").forEach(s=>s.classList.add("ready"));
   ready=true;dirtyAll();
   window.absPlates={renderAll(){views.forEach(v=>{if(!v.dialog||v.dialog.open)renderView(v);});},seek(s){T=s;dirtyAll();},pause(){setPlaying(false);},play(){setPlaying(true);},
-    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK};},get endLow(){return endLow;},get endA(){return endA;},gripAt,get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
+    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK,TOE_DIP};},get endLow(){return endLow;},get endA(){return endA;},gripAt,get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},LIFE,GZ,rotW,get cUp(){return cUp;},get cAnt(){return cAnt;},get cLat(){return cLat;},girdleProbe:(S,ax,a)=>rotW(S.clav,ax,a),GIRDLE,get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
     info(){return {tilt:EX.map(e=>+(e.tilt||0).toFixed(1)),ankle:+ANKLE_H.toFixed(3),pitch:+FOOT_PITCH.toFixed(1),legs:[SIDES[0].k1,SIDES[0].k2,SIDES[0].l1,SIDES[0].l2].map(x=>+x.toFixed(3))};}};
 },err=>{if(first)fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
 }

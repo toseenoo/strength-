@@ -48,6 +48,26 @@ small steps, so a slow frame cannot fling it). At peak effort the lips part with
 cannot reach: the gorilla row's weights rest on the floor at wrist height from a plank and hinge sized to the arms, and the
 squat-to-stand swings hanging arms down to the toes and up past the knees instead of snapping to them.
 
+Life: the figure breathes in real time (faster with effort, deeper at rest), the chest lifting and the shoulders rising a touch
+on each inhale, so it keeps breathing while the clock is frozen in a set-up or rest block, where after a moment it also settles
+into an idle, the weight drifting from one foot to the other. The gaze goes where a coach's would: ahead when upright, at the
+floor a couple of metres out in a hinge, just past the hands in a plank, at the weight when it is overhead or above the face;
+the head takes part of the turn and the eyes the rest. Free hands rest in a light curl (little finger most, thumb beside the
+index), hanging arms keep a soft elbow, and the two arms are never quite symmetric. The Motion lab's left figure is now the
+plain engine, with Gaze and Hands-and-arms toggles on the right.
+
+Shoulder girdle: the rig's clavicle stands in for clavicle and scapula together. As an arm rises past 50 degrees the shoulder
+joint rises with it (up to ~4.5 cm overhead); a reach forward protracts the shoulder (up to ~3 cm, a planted hand only a
+little), a pull back retracts it. It is set before each arm is solved, so planted hands and held weights are unaffected.
+
+Form, checked against each drill's own cues: the figure stands tall (a soft knee of ~18 degrees instead of 27); squats sit
+back with the chest forward so the knees stop over the toes instead of well past them (the handstand-clap squat, the stair
+squat, the elevated lunge); the knee-touch squat is a skater squat (hinge forward, hips back, the free knee lands behind the
+stance heel); the side lunge is a big step with the trailing leg long and the bent knee over the foot; the lateral transfer
+is wide enough for the far leg to be long and the knees over the feet; the woodchop's weight travels at arm's length; the
+hip airplane and the single-leg deadlift keep a soft stance knee; pogos are small hops with a soft knee; leg circles, hip
+abductions and the opener stand tall; the toe raise pivots on the heel (measured per figure) with straight legs.
+
 Light and equipment: a studio light set (key, fill, rim, soft room environment) with a contact shadow pooled under the feet
 and body in the demonstration view. Hex dumbbells with knurled steel handles; a flat latex loop band that runs round the
 outside of each ankle (or to a floor peg) and stretches with the movement. A single dumbbell held in both hands (woodchop, pullover,
