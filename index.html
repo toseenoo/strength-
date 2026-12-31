@@ -1039,21 +1039,25 @@ const EX=[
           "Let go, stand up, reach both arms overhead and lower them."],
    fault:"the heels lifting in the squat, or rounding the back to reach the toes. Bend the knees more instead.",
    segs:[SEG(1,"work","Hinge, hands to toes","Breathe in",[0,1],"hinge"),SEG(1,"work","Pull into the squat","Chest up",[0,1],"squat"),SEG(.4,"hold","Bottom","Heels down",[1,1],"hold"),SEG(1.4,"work","Stand and reach","Breathe out",[0,1],"stand"),SEG(1,"return","Arms down","",[1,0],"down")],
-   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.235,.34,k),E(.115,.62,k),.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0]}});let o,kp=.2;   /* the fingers hook under the toe tips, palms to the shins */
+   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.235,.34,k),E(.135,.62,k),.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0]}});let o,kp=.2;   /* the fingers hook under the toe tips, palms to the shins */
      /* arms hanging in world space: the upper arm `a` degrees forward of straight down, the forearm `b` degrees (negative bends the hand back toward the shins).
         Hanging arms never hit the arm's reach limit, so the hands swing down without a snap; the toes are taken as the hinge finishes */
      const hang=(a,b,f)=>({a:[[Math.sin(a*D),-Math.cos(a*D),0],[Math.sin(b*D),-Math.cos(b*D),0]],hand:"flat",fdirW:[Math.sin(f*D),-Math.cos(f*D),0]});   /* f: fingers from straight down (0) to forward (90) */
      /* open hands reaching for the toes: out of reach the straight arm just points at them and the hand rides down with the shoulder,
         the toes come within reach only as the hinge finishes, so the hands arrive as the shoulders stop */
-     const RK=ARMK/HIPK,reach=()=>({ikA:[.235,.16,.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0],open:true}});
+     const RK=ARMK/HIPK,reach=()=>({ikA:[.235,.19,.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0],open:true}});
      /* hinge: a flat back folds to horizontal while the knees bend enough for the hands to reach the toes (the fault is rounding the back instead) */
      if(s.p==="hinge"){const w=sstep(.3,1,q);o={hipH:E(UP,.73*RK,q),hx:E(0,-.15,q),s1:E(90,2,q),s2:E(90,6,q),neck:E(90,30,q),
        arm:{blend:[{blend:[{a:[3,3],lat:7,hand:open},hang(12*w,-8*w,E(10,90,w)),sstep(0,.3,q)]},reach(),sstep(.3,.6,q)]}};}
      /* pull: the fingers close round the toes, then the hips drop into a deep squat while the chest and the head come up, the elbows inside the knees */
-     else if(s.p==="squat"){o={hipH:E(.73*RK,.28*RK,q),hx:E(-.15,-.08,q),s1:E(2,40,q),s2:E(6,54,q),neck:E(30,80,q),arm:{blend:[reach(),toes(0),sstep(0,.3,q)]}};kp=E(.2,.4,q);}
-     else if(s.p==="hold"){o={hipH:.28*RK,hx:-.08,s1:40,s2:54,neck:80,arm:toes(0)};kp=.4;}
-     else if(s.p==="stand"){const r=sstep(.12,1,q);o={hipH:E(.28*RK,UP,r),hx:E(-.08,0,r),s1:E(40,90,r),s2:E(54,90,r),neck:E(80,92,r),   /* the hands let go forward and out of the knees, then the hips rise */
-       arm:{blend:[{blend:[toes(0),{a:[[.75,-.6,.28],[-.6,-.8,.1]],hand:{palm:[0,0,-1]}},sstep(0,.12,u)]},{a:[E(60,176,sstep(.3,1,q)),E(62,178,sstep(.3,1,q))],lat:E(10,4,q),hand:open},sstep(.15,.8,q)]}};kp=E(.4,.2,sstep(.3,1,q));}   /* let go: the elbows lift the hands off the toes, then the arms swing forward and overhead */
+     /* bottom: a full deep squat, hips between the heels and knees pushed out, the chest lifted as far as the toe hold allows */
+     else if(s.p==="squat"){o={hipH:E(.73*RK,.25*RK,q),hx:E(-.15,-.03,q),s1:E(2,46,q),s2:E(6,64,q),neck:E(30,86,q),arm:{blend:[reach(),toes(0),sstep(0,.3,q)]}};kp=E(.2,.45,q);}
+     else if(s.p==="hold"){o={hipH:.25*RK,hx:-.03,s1:46,s2:64,neck:86,arm:toes(0)};kp=.45;}
+     /* stand: the hands let go as the hips rise and the arms swing forward and up in front of the body (world angles, so the
+        swing stays clear of the knees whatever the trunk is doing), the fists opening on the way up */
+     else if(s.p==="stand"){const r=sstep(.03,1,q),sw=(open)=>{const f=E(62,168,sstep(.15,.95,q))*D,f2=E(105,170,sstep(.15,.95,q))*D;return {a:[[Math.sin(f),-Math.cos(f),0],[Math.sin(f2),-Math.cos(f2),0]],hand:open?{palm:[0,0,-1],open:true}:{palm:[0,0,-1]}};};
+       o={hipH:E(.25*RK,UP,r),hx:E(-.03,0,r),s1:E(46,90,r),s2:E(64,90,r),neck:E(86,92,r),
+         arm:{blend:[{blend:[{blend:[toes(0),sw(false),sstep(.05,.45,q)]},sw(true),sstep(.35,.65,q)]},{a:[176,178],lat:4,hand:open},sstep(.72,.98,q)]}};kp=E(.45,.2,sstep(.2,1,q));}   /* the body-frame overhead pose takes over once the trunk is upright, so the next segment starts where this ends */
      else o={hipH:UP,hx:0,s1:90,s2:90,neck:90,arm:{a:[E(3,176,u),E(3,178,u)],lat:E(7,4,u),hand:open}};
      return ST({hipH:o.hipH,hx:o.hx,s1:o.s1,s2:o.s2,neck:o.neck,legL:FT(0,0,.14,{kp:[1,kp]}),legR:FT(0,0,.14,{kp:[1,kp]}),armL:o.arm,armR:o.arm,effort:.5});} },
 

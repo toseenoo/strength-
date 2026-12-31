@@ -86,8 +86,9 @@ hips and back to the start pose for the last moment; after a set the figure brea
 
 Squat to stand: the hinge keeps a flat back and bends the knees as much as the toes need; the hands hang, then ride down
 with the shoulders to just above the toes as the hinge finishes, the fingers close round the toe tips as the pull begins,
-the hips drop into a deep squat with the chest up and the elbows inside the knees, and on the stand the elbows lift the
-hands off the toes before the arms swing overhead.
+the hips drop into a full deep squat (hips between the heels, knees pushed out, elbows inside them) with the chest as
+high as the toe hold allows, and on the stand the hands let go as the hips rise, the arms swinging forward and then
+overhead in front of the body, the fists opening on the way up.
 
 Studio: a pool of light on the floor under the figure that fades into the page (it follows the light/dark theme), a soft
 vignette on every stage, and a warm wrap term on the skin so the terminator on the face and arms is soft instead of a hard
