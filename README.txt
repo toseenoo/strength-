@@ -68,6 +68,31 @@ is wide enough for the far leg to be long and the knees over the feet; the woodc
 hip airplane and the single-leg deadlift keep a soft stance knee; pogos are small hops with a soft knee; leg circles, hip
 abductions and the opener stand tall; the toe raise pivots on the heel (measured per figure) with straight legs.
 
+Mesh: the clothing meshes are coarse (rings every ~4 cm) and their skin weights jumped between neighbouring vertices at
+the crotch and the armpit, which tore open as dark spikes in a deep hinge. At load the weights are relaxed over the mesh
+(twice everywhere on the clothes, more around the crotch, the armpits and the knees) and the top and leggings are
+subdivided once (Loop), so a bent knee is a curve and a deep squat keeps its shape. The top's hem takes the weights of
+the pants' waist where the two overlap, so in a deep hinge the hem curls with the hips instead of sticking out over them
+as a stiff flap with a gap beneath. The calibration sweeps measure the original vertices only, so start-up is unchanged.
+
+Wall: a drill with lean:{box} (the leaning toe raise) has its wall placed by a contact calibration — the most posterior
+point of the back over the rep sets the wall face (1 cm into the cloth), the balance pass stands down because the wall
+carries the weight, and the hair is pressed flat to the wall face instead of passing through it.
+
+Player: a work block or a demonstration that ends mid-rep finishes the rep before the figure holds the start pose (the
+countdown waits for it), and the rep count carries on into the set so nothing jumps at "go". The demonstration that
+starts during the rest before a drill carries on into its intro. A rest on the same drill brings the free hands to the
+hips and back to the start pose for the last moment; after a set the figure breathes hard, calming over the rest.
+
+Squat to stand: the hinge keeps a flat back and bends the knees as much as the toes need; the hands hang, then ride down
+with the shoulders to just above the toes as the hinge finishes, the fingers close round the toe tips as the pull begins,
+the hips drop into a deep squat with the chest up and the elbows inside the knees, and on the stand the elbows lift the
+hands off the toes before the arms swing overhead.
+
+Studio: a pool of light on the floor under the figure that fades into the page (it follows the light/dark theme), a soft
+vignette on every stage, and a warm wrap term on the skin so the terminator on the face and arms is soft instead of a hard
+edge. One transparent plane and a shader constant.
+
 Light and equipment: a studio light set (key, fill, rim, soft room environment) with a contact shadow pooled under the feet
 and body in the demonstration view. Hex dumbbells with knurled steel handles; a flat latex loop band that runs round the
 outside of each ankle (or to a floor peg) and stretches with the movement. A single dumbbell held in both hands (woodchop, pullover,
