@@ -86,9 +86,12 @@ hips and back to the start pose for the last moment; after a set the figure brea
 
 Squat to stand: the hinge keeps a flat back and bends the knees as much as the toes need; the hands hang, then ride down
 with the shoulders to just above the toes as the hinge finishes, the fingers close round the toe tips as the pull begins,
-the hips drop into a full deep squat (hips between the heels, knees pushed out, elbows inside them) with the chest as
-high as the toe hold allows, and on the stand the hands let go as the hips rise, the arms swinging forward and then
-overhead in front of the body, the fists opening on the way up.
+the hips drop into a full deep sumo squat (feet a little wide and turned out, hips between the heels, knees pushed out,
+elbows inside them, chest up to 30° from vertical, head level) holding the shoe tips, and on the stand the hands let go
+as the hips rise, the arms swinging forward and then overhead in front of the body, the fists opening on the way up.
+
+Build stamp: the footer (More tab) shows "Build <service worker version>", so a phone can tell which build it is running;
+GitHub Pages takes a few minutes after a push, and the page is fetched fresh on each open.
 
 Studio: a pool of light on the floor under the figure that fades into the page (it follows the light/dark theme), a soft
 vignette on every stage, and a warm wrap term on the skin so the terminator on the face and arms is soft instead of a hard
@@ -102,3 +105,29 @@ the handle square to the forearms.
 
 Updating: replace index.html (and bump VERSION in sw.js) — the app picks up the new page on its next open while online.
 The voice files only change when the coach's lines change.
+
+Seat. A garment's glutes are rigid pelvis geometry, so in a deep squat they kept their standing shape and swung out behind
+with the pelvis tilt. Two things fix that: thigh skin weights no longer reach up past the hip joint (the seat does not
+swing with the thigh), and a per-vertex field built on the rest pose moves the glutes toward the hip axis in the vertex
+shader after skinning, scaled by each hip's flexion past a half squat, the way the glutes flatten against the hamstrings.
+Lower garments only; the top's hem follows the pants' waist as before.
+
+Leggings. The woman's leggings are charcoal rather than black (the texture lifted 1.5x in avatar-female.json), so the
+seat, thigh and calf read as separate forms in a deep squat instead of one black mass.
+
+Rig. The figures are rebuilt (mh/mh_build2.py) with MakeHuman's five spine bones and three neck bones kept, a twist bone on
+every limb segment (upper arm, forearm, thigh, calf) and the thighs hanging from the pelvis. The engine bends the trunk along
+the chain with a profile (lumbar less, thoracic more) instead of at two joints, pitches the neck over three bones, keeps its
+chest reference at the old Spine2 height so every drill's numbers mean what they did, and a pass at the end of each pose
+splits a segment's roll between the joint half and the far half (the far joint stays put exactly), so a pronated forearm
+twists gradually instead of all at the elbow.
+
+Hem. The lower 10 cm of the tee is drawn in to just off the body at build time, and the seat field moves the tee's hem with
+the seat, so a hinge no longer opens a gap under the hem with a peak at the centre seam.
+
+Director. The work shots no longer include low angles from behind (they put the seat full-frame in every squat and hinge);
+the rear quarter is shown only from above, and the demo orbits toward the front.
+
+Audit. The contact audit now tests probes against the skinned surfaces themselves (re-skinned on the CPU each frame) rather
+than rest-pose parts moved rigidly with their bones, so twist bones, blended weights and the seat field all count. It found
+contacts the old audit missed (fingers brushing the thighs in hinges, forearms against the inner thighs at the squat bottom).

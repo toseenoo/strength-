@@ -587,6 +587,7 @@ dialog#player{width:min(1180px,96vw)}
     <p class="rt-note">It opens full screen with its own icon, keeps your saved routines, and works offline once it has loaded.</p>
   </div>
   <p>The red glow is a coaching cue for which muscles a drill is for, not a muscle-activation measurement. Poses are generated from joint angles, so treat fine details such as hand and foot placement as approximate. One-sided drills are shown on one side; the second side is mirrored. Drill names follow the printed sheet; a few, such as the squat to handstand clap and the plank with toe reaches, were interpreted from the name alone.</p>
+  <p class="rt-note" id="build-stamp">Build mar-2026-12-31e</p>
   <p>Human model: Microsoft Rocketbox avatar library, copyright Microsoft Corporation, used under the MIT License.</p>
 </footer>
 </div>
@@ -1039,27 +1040,27 @@ const EX=[
           "Let go, stand up, reach both arms overhead and lower them."],
    fault:"the heels lifting in the squat, or rounding the back to reach the toes. Bend the knees more instead.",
    segs:[SEG(1,"work","Hinge, hands to toes","Breathe in",[0,1],"hinge"),SEG(1,"work","Pull into the squat","Chest up",[0,1],"squat"),SEG(.4,"hold","Bottom","Heels down",[1,1],"hold"),SEG(1.4,"work","Stand and reach","Breathe out",[0,1],"stand"),SEG(1,"return","Arms down","",[1,0],"down")],
-   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.235,.34,k),E(.135,.62,k),.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0]}});let o,kp=.2;   /* the fingers hook under the toe tips, palms to the shins */
+   pose:(u,s)=>{const q=ease(u),open={palm:[0,0,-1],open:true},toes=k=>({ikA:[E(.165,.34,k),E(.13,.62,k),.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0]}});let o,kp=.2;   /* the fingers hook under the toe tips, palms to the shins */
      /* arms hanging in world space: the upper arm `a` degrees forward of straight down, the forearm `b` degrees (negative bends the hand back toward the shins).
         Hanging arms never hit the arm's reach limit, so the hands swing down without a snap; the toes are taken as the hinge finishes */
      const hang=(a,b,f)=>({a:[[Math.sin(a*D),-Math.cos(a*D),0],[Math.sin(b*D),-Math.cos(b*D),0]],hand:"flat",fdirW:[Math.sin(f*D),-Math.cos(f*D),0]});   /* f: fingers from straight down (0) to forward (90) */
      /* open hands reaching for the toes: out of reach the straight arm just points at them and the hand rides down with the shoulder,
         the toes come within reach only as the hinge finishes, so the hands arrive as the shoulders stop */
-     const RK=ARMK/HIPK,reach=()=>({ikA:[.235,.19,.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0],open:true}});
+     const RK=ARMK/HIPK,reach=()=>({ikA:[.17,.19,.14],pole:[.9,-.2,.35],hand:{palmW:[-1,.05,0],open:true}});   /* the shoe tips are 13 cm in front of the ankle, the wrist sits just above and in front of them */
      /* hinge: a flat back folds to horizontal while the knees bend enough for the hands to reach the toes (the fault is rounding the back instead) */
      if(s.p==="hinge"){const w=sstep(.3,1,q);o={hipH:E(UP,.73*RK,q),hx:E(0,-.15,q),s1:E(90,2,q),s2:E(90,6,q),neck:E(90,30,q),
-       arm:{blend:[{blend:[{a:[3,3],lat:7,hand:open},hang(12*w,-8*w,E(10,90,w)),sstep(0,.3,q)]},reach(),sstep(.3,.6,q)]}};}
+       arm:{blend:[{blend:[{a:[3,3],lat:11,hand:open},hang(12*w,-8*w,E(10,90,w)),sstep(0,.3,q)]},reach(),sstep(.3,.6,q)]}};}
      /* pull: the fingers close round the toes, then the hips drop into a deep squat while the chest and the head come up, the elbows inside the knees */
      /* bottom: a full deep squat, hips between the heels and knees pushed out, the chest lifted as far as the toe hold allows */
-     else if(s.p==="squat"){o={hipH:E(.73*RK,.25*RK,q),hx:E(-.15,-.03,q),s1:E(2,46,q),s2:E(6,64,q),neck:E(30,86,q),arm:{blend:[reach(),toes(0),sstep(0,.3,q)]}};kp=E(.2,.45,q);}
-     else if(s.p==="hold"){o={hipH:.25*RK,hx:-.03,s1:46,s2:64,neck:86,arm:toes(0)};kp=.45;}
+     else if(s.p==="squat"){o={hipH:E(.73*RK,.24*RK,q),hx:E(-.15,-.03,q),s1:E(2,60,q),s2:E(6,76,q),neck:E(30,92,q),pt:E(0,-10,sstep(.35,1,q)),arm:{blend:[reach(),toes(0),sstep(0,.3,q)]}};kp=E(.2,.9,q);}   /* pt: the pelvis tips forward under the lifted chest (a lordotic lower back) */
+     else if(s.p==="hold"){o={hipH:.24*RK,hx:-.03,s1:60,s2:76,neck:92,pt:-10,arm:toes(0)};kp=.9;}
      /* stand: the hands let go as the hips rise and the arms swing forward and up in front of the body (world angles, so the
         swing stays clear of the knees whatever the trunk is doing), the fists opening on the way up */
-     else if(s.p==="stand"){const r=sstep(.03,1,q),sw=(open)=>{const f=E(62,168,sstep(.15,.95,q))*D,f2=E(105,170,sstep(.15,.95,q))*D;return {a:[[Math.sin(f),-Math.cos(f),0],[Math.sin(f2),-Math.cos(f2),0]],hand:open?{palm:[0,0,-1],open:true}:{palm:[0,0,-1]}};};
-       o={hipH:E(.25*RK,UP,r),hx:E(-.03,0,r),s1:E(46,90,r),s2:E(64,90,r),neck:E(86,92,r),
-         arm:{blend:[{blend:[{blend:[toes(0),sw(false),sstep(.05,.45,q)]},sw(true),sstep(.35,.65,q)]},{a:[176,178],lat:4,hand:open},sstep(.72,.98,q)]}};kp=E(.45,.2,sstep(.2,1,q));}   /* the body-frame overhead pose takes over once the trunk is upright, so the next segment starts where this ends */
-     else o={hipH:UP,hx:0,s1:90,s2:90,neck:90,arm:{a:[E(3,176,u),E(3,178,u)],lat:E(7,4,u),hand:open}};
-     return ST({hipH:o.hipH,hx:o.hx,s1:o.s1,s2:o.s2,neck:o.neck,legL:FT(0,0,.14,{kp:[1,kp]}),legR:FT(0,0,.14,{kp:[1,kp]}),armL:o.arm,armR:o.arm,effort:.5});} },
+     else if(s.p==="stand"){const r=sstep(.03,1,q),sw=(open)=>{const f=E(62,168,sstep(.12,1,q))*D,f2=E(105,170,sstep(.12,1,q))*D;return {a:[[Math.sin(f),-Math.cos(f),0],[Math.sin(f2),-Math.cos(f2),0]],hand:open?{palm:[0,0,-1],open:true}:{palm:[0,0,-1]}};};
+       o={hipH:E(.24*RK,UP,r),hx:E(-.03,0,r),s1:E(60,90,r),s2:E(76,90,r),neck:E(92,92,r),pt:E(-10,0,sstep(0,.6,q)),
+         arm:{blend:[{blend:[{blend:[toes(0),sw(false),sstep(.05,.5,q)]},sw(true),sstep(.35,.65,q)]},{a:[176,178],lat:4,hand:open},sstep(.78,1,q)]}};kp=E(.9,.2,sstep(.2,1,q));}   /* the body-frame overhead pose takes over once the trunk is upright, so the next segment starts where this ends */
+     else o={hipH:UP,hx:0,s1:90,s2:90,neck:90,arm:{a:[E(3,176,u),E(3,178,u)],lat:E(11,4,u),hand:open}};
+     return ST({hipH:o.hipH,hx:o.hx,s1:o.s1,s2:o.s2,neck:o.neck,pt:o.pt||0,legL:FT(0,0,.17,{kp:[1,kp],turn:24}),legR:FT(0,0,.17,{kp:[1,kp],turn:24}),armL:o.arm,armR:o.arm,effort:.5});} },
 
  { name:"Single Leg Deadlift Knee Drive", say:"Single leg deadlift with knee drive", grp:"b2w", kind:"strength", level:"INT", body:true, front:1, pin:"hipsH", px:0, reg:[.3,0,1,.5,.1,0,.5,0], cam:{x:0,y:.88,d:5.2},
    perSide:true, sides:2, dose:"10–15 reps per leg", tempo:"1.2 s hinge, 1 s up, 0.6 s knee drive", rest:"15 s to the next drill", def:[1,10,15],
@@ -1354,7 +1355,7 @@ const sstep2=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);};
 function muscleFrame(P){
   const eff=clamp(P.effort!=null?P.effort:.5,0,1),E=.45+.55*eff,A=MUS.on?MUS.amp:0;
   for(const s of ["L","R"]){const S=SL[s];if(!S)continue;
-    const elbow=jointFlex(S.ua,S.fa,S.hand),knee=jointFlex(S.th,S.calf,S.foot),hip=jointFlex(sp1,S.th,S.calf),ankle=jointFlex(S.calf,S.foot,S.toe);
+    const elbow=jointFlex(S.ua,S.fa,S.hand),knee=jointFlex(S.th,S.calf,S.foot),hip=jointFlex(sp3,S.th,S.calf),ankle=jointFlex(S.calf,S.foot,S.toe);
     sp2.getWorldPosition(mq1);S.ua.getWorldPosition(mq2);S.fa.getWorldPosition(mq3);mq3.sub(mq2).normalize();const raise=sstep2(.1,.8,mq3.y+.2);   /* the arm lifted toward or above the shoulder */
     const u=MUS[s].value,u2=MUS[s+"2"].value;
     u.set(.007*sstep2(25,120,elbow)*E, .006*sstep2(15,95,knee)*E, .005*(sstep2(10,45,70-ankle)*.7+.3*sstep2(15,95,knee))*E, .005*(1-sstep2(20,70,hip))*E).multiplyScalar(A);
@@ -2626,7 +2627,7 @@ function skinMat(map,nmap,withGlow){
 
 /* ---------------------------------------------------------------- skeleton driver */
 const bone={},rest=[],meshes=[],SL={},restMap=new Map();
-let root,sp1,sp2,neck,head,SIDES=[],QR0INV=new Q(),ROOTQ=new Q(),ANKLE_H=.09,FOOT_PITCH=-25,WRIST_H=.045,FOOT_SIDE=.045,TOE_DIP=0;
+let root,sp1,sp2,neck,head,pelvis0,spine0,sp3,sp4,neck1,CHEST_T=.5,SPINE_CHAIN=[],SIDES=[],QR0INV=new Q(),ROOTQ=new Q(),PELVQ=new Q(),ANKLE_H=.09,FOOT_PITCH=-25,WRIST_H=.045,FOOT_SIDE=.045,TOE_DIP=0;
 const t1=new V(),t2=new V(),t3=new V(),t4=new V(),t5=new V(),qa=new Q(),qb=new Q(),qc=new Q(),qI=new Q(),m4=new THREE.Matrix4();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,sstep=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);};
 
@@ -2738,7 +2739,7 @@ function levelFoot(S,axis,sign){
   const ang=Math.atan2(axis.dot(lvC.crossVectors(lvA,lvB)),lvA.dot(lvB));rotW(S.foot,axis,ang);
 }
 function pinPos(ex,out){
-  if(ex.pin==="back")return sp2.getWorldPosition(out);
+  if(ex.pin==="back")return chestPos(out);
   if(ex.pin==="hips"||ex.pin==="hipsH")return root.getWorldPosition(out);
   if(ex.pin==="neck")return neck.getWorldPosition(out);
   if(ex.pin==="elbow")return SL[ex.pinSide].fa.getWorldPosition(out);
@@ -2760,12 +2761,13 @@ function applyPose(ex,P,u,place){
   m4.makeBasis(Xp,Yp,Zp);qT.setFromRotationMatrix(m4).multiply(QR0INV).multiply(ROOTQ);
   root.position.set(0,0,0);setWQ(root,qT);
   SAG.copy(Xp).multiplyScalar(-f);cUp.copy(Yp);cAnt.copy(Zp);cLat.copy(Xp);
+  if(P.pt){rotW(pelvis0,SAG,-P.pt*D);rotW(spine0,SAG,P.pt*D);}
   const curl=(P.s2-P.s1)*D;
-  if(curl){rotW(sp1,SAG,curl/2);rotW(sp2,SAG,curl/2);cUp.applyAxisAngle(SAG,curl);cAnt.applyAxisAngle(SAG,curl);}
-  if(P.twist){const a=P.twist*D;rotW(sp1,cUp,a/2);rotW(sp2,cUp,a/2);cAnt.applyAxisAngle(cUp,a);cLat.applyAxisAngle(cUp,a);}
-  if(P.bend){const a=P.bend*D;rotW(sp1,cAnt,a/2);rotW(sp2,cAnt,a/2);cUp.applyAxisAngle(cAnt,a);cLat.applyAxisAngle(cAnt,a);}
+  if(curl){SPINE_CHAIN.forEach((b,i)=>rotW(b,SAG,curl*SPINE_K[i]));cUp.applyAxisAngle(SAG,curl);cAnt.applyAxisAngle(SAG,curl);}
+  if(P.twist){const a=P.twist*D;SPINE_CHAIN.forEach((b,i)=>rotW(b,cUp,a*SPINE_K[i]));cAnt.applyAxisAngle(cUp,a);cLat.applyAxisAngle(cUp,a);}
+  if(P.bend){const a=P.bend*D;SPINE_CHAIN.forEach((b,i)=>rotW(b,cAnt,a*SPINE_K[i]));cUp.applyAxisAngle(cAnt,a);cLat.applyAxisAngle(cAnt,a);}
   const nk=(P.neck-P.s2)*D;wv.copy(cLat).multiplyScalar(-f);
-  rotW(neck,wv,nk/2);rotW(head,wv,nk/2);hUp.copy(cUp).applyAxisAngle(wv,nk);hAnt.copy(cAnt).applyAxisAngle(wv,nk);
+  rotW(neck,wv,nk*NECK_K[0]);rotW(neck1,wv,nk*NECK_K[1]);rotW(head,wv,nk*NECK_K[2]);hUp.copy(cUp).applyAxisAngle(wv,nk);hAnt.copy(cAnt).applyAxisAngle(wv,nk);
   if(P.shrug){const a=P.shrug*D;for(const S of SIDES)if(S.clav)rotW(S.clav,cAnt,(S.side==="L"?1:-1)*a);}   /* shoulders rise (breathing, effort) */
 
   const legOf=S=>P["leg"+S.side]||(S.side===near?P.legN:(P.legF||P.legN));
@@ -2893,7 +2895,7 @@ function applyPose(ex,P,u,place){
       target=new V(t1.x+Ar.ik[0],Ar.ik[1],zs*Ar.ik[2]);pole=new V(Ar.pole[0],Ar.pole[1],Ar.pole[2]*zs);}
     else if(Ar.head){head.getWorldPosition(t1);
       target=t1.clone().addScaledVector(hUp,.10).addScaledVector(out,.088).addScaledVector(hAnt,-.055);pole=out.clone().addScaledVector(hAnt,.18);}
-    else if(Ar.front){sp2.getWorldPosition(t1);
+    else if(Ar.front){chestPos(t1);
       /* pelvis:true measures the target along the pelvis axes, so a twisting trunk reaches for a fixed point beside the hips */
       const FA=Ar.pelvis?Zp:cAnt,FU=Ar.pelvis?Yp:cUp,FL=Ar.pelvis?(Ar.both?Xp:Xp.clone().multiplyScalar(sg)):(Ar.both?cLat:out);
       target=t1.clone().addScaledVector(FA,Ar.front[0]).addScaledVector(FU,Ar.front[1]).addScaledVector(FL,Ar.front[2]);
@@ -2980,6 +2982,7 @@ function applyPose(ex,P,u,place){
       if(!moved)break;
     }
   }
+  twistPass();
 }
 
 /* world-space box of the figure over one full cycle, sampled at 12 phases; used to fit odd-shaped canvases */
@@ -3045,6 +3048,55 @@ function leanCal(ex,sweep){const bx=ex.props.boxes[ex.lean.box],rx=/Spine|Pelvis
     for(let i=0;i<nc;i++){const dn=dom[i];if(!rx.test(dn))continue;p.fromBufferAttribute(pos,i);m.boneTransform(i,p);p.applyMatrix4(m.matrixWorld).sub(ANCH);
       const x=p.dot(fwdH)-(/Head|Neck/.test(dn)?LEAN.hair:0);if(x<back)back=x;}}});
   ex.leanAdj=back<1e8?back+LEAN.into-(bx.at[0]+bx.s[2]/2):0;}   /* the face sits LEAN.into in front of the most posterior point: the back presses into the wall */
+
+const SEAT={on:true,k:.4,ku:0,up:0,bw:.07,lo1:.26,lo2:.06,hi1:.02,hi2:.10,lo:70,hi:130,meshes:[],M:{value:new THREE.Matrix3()},K:{value:new THREE.Vector2(0,0)}};
+const SEAT_HOOK=sh=>{sh.uniforms.uSeatM=SEAT.M;sh.uniforms.uSeatK=SEAT.K;
+  sh.vertexShader="attribute vec3 aSeatL;\nattribute vec3 aSeatR;\nuniform mat3 uSeatM;\nuniform vec2 uSeatK;\n"+sh.vertexShader.replace("#include <skinning_vertex>","#include <skinning_vertex>\ntransformed+=uSeatM*(aSeatL*uSeatK.x+aSeatR*uSeatK.y);");};
+function seatMorph(fs){   /* fs: the way the bind pose faces along z (+1/-1); the figure is turned to face +x only when posed. Called in the bind pose; later calls (tuning) reuse the hips measured then */
+  SEAT.meshes.length=0;SEAT.K.value.set(0,0);if(!SEAT.on)return;
+  if(fs!=null){scene.updateMatrixWorld(true);const hip={};for(const s of ["L","R"]){const b=bone[`Bip01_${s}_Thigh`];if(!b)return;hip[s]=b.getWorldPosition(new V());}SEAT.hip=hip;SEAT.fs=fs;}
+  const hip=SEAT.hip;fs=SEAT.fs;if(!hip)return;
+  const ss=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);},p=new V(),d=new V();
+  for(const m of meshes){if(m.userData.skin)continue;const g=m.geometry,pos=g.attributes.position,n=pos.count;
+    /* every garment: the top's hem overlaps the seat and must move with it, or a gap opens under the hem in a hinge */
+    const dL=new Float32Array(n*3),dR=new Float32Array(n*3);let any=false;
+    for(let i=0;i<n;i++){p.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);const s=Math.abs(p.x-hip.L.x)<Math.abs(p.x-hip.R.x)?"L":"R",H=hip[s],behind=fs*(H.z-p.z);
+      const w=ss(.0,SEAT.bw,behind)*ss(H.y-SEAT.lo1,H.y-SEAT.lo2,p.y)*(1-ss(H.y+SEAT.hi1,H.y+SEAT.hi2,p.y));if(w<=0)continue;any=true;
+      const arr=s==="L"?dL:dR;arr[i*3+2]=fs*SEAT.k*w*behind;arr[i*3+1]=SEAT.ku*w*Math.max(0,H.y-p.y)+SEAT.up*w;}
+    if(!any)continue;
+    const inv=new THREE.Matrix3().setFromMatrix4(m.matrixWorld).invert();   /* world deltas into the geometry's frame (rotation only) */
+    for(const arr of [dL,dR])for(let i=0;i<n;i++){if(arr[i*3+2]===0&&arr[i*3+1]===0)continue;d.set(arr[i*3],arr[i*3+1],arr[i*3+2]).applyMatrix3(inv);arr[i*3]=d.x;arr[i*3+1]=d.y;arr[i*3+2]=d.z;}
+    g.setAttribute("aSeatL",new THREE.BufferAttribute(dL,3));g.setAttribute("aSeatR",new THREE.BufferAttribute(dR,3));
+    const mat=m.material,prev=mat.onBeforeCompile;mat.onBeforeCompile=sh=>{if(prev)prev(sh);SEAT_HOOK(sh);};mat.needsUpdate=true;SEAT.meshes.push(m);}
+}
+const SEAT_Q=new Q();
+function seatFrame(){
+  if(!SEAT.meshes.length||!SIDES.length)return;curModel.updateMatrixWorld(true);
+  const a=new V(),b=new V(),dn=new V(),t=new V();sp1.getWorldPosition(a);root.getWorldPosition(b);dn.subVectors(b,a).normalize();   /* the lower trunk's down axis */
+  const k={};for(const S of SIDES){S.th.getWorldPosition(a);S.calf.getWorldPosition(b);t.subVectors(b,a).normalize();const fl=Math.acos(clamp(t.dot(dn),-1,1))/D;k[S.side]=sstep(SEAT.lo,SEAT.hi,fl);}
+  SEAT.K.value.set(k.L,k.R);pelvis0.getWorldQuaternion(SEAT_Q);SEAT_Q.multiply(qc.copy(PELVQ).invert());SEAT.M.value.setFromMatrix4(m4.makeRotationFromQuaternion(SEAT_Q));
+}
+
+const SPINE_K=[.12,.18,.22,.26,.22],NECK_K=[.3,.3,.4];   /* shares of the trunk bend along Spine..Spine4; of the neck pitch along Neck, Neck1, Head */
+const TWIST={on:true,k:.5,pairs:[]},twQ=new Q(),twS=new Q(),twT=new Q(),twA=new V();
+function chestPos(out){sp3.getWorldPosition(out);sp4.getWorldPosition(t5);return out.lerp(t5,CHEST_T);}
+/* a limb segment's roll relative to its rest, split between the joint half (k) and the far half (1-k): the end of the segment keeps
+   its pose, the skin between twists gradually instead of all at the joint */
+function twistPass(){
+  if(!TWIST.on)return;
+  for(const [A,B,C] of TWIST.pairs){
+    const rA=restMap.get(A),rB=restMap.get(B),rC=restMap.get(C);if(!rA||!rB||!rC)continue;
+    twQ.copy(rA.q).invert().multiply(A.quaternion);                       /* A's rotation past its rest, in A's frame */
+    twA.copy(rC.p).applyQuaternion(rB.q).add(rB.p);if(twA.lengthSq()<1e-10)continue;twA.normalize();   /* the segment axis in A's frame: A's origin to the far joint (the twist bone sits a little off that line) */
+    const d=twQ.x*twA.x+twQ.y*twA.y+twQ.z*twA.z;
+    twT.set(twA.x*d,twA.y*d,twA.z*d,twQ.w);if(twT.lengthSq()<1e-12)continue;twT.normalize();if(twT.w<0){twT.x=-twT.x;twT.y=-twT.y;twT.z=-twT.z;twT.w=-twT.w;}
+    if(twT.w>.99999)continue;                                              /* no roll */
+    twS.copy(twQ).multiply(qc.copy(twT).invert());                         /* swing = q · twist⁻¹ */
+    qa.copy(qI).slerp(twT,TWIST.k);qb.copy(qI).slerp(twT,1-TWIST.k);
+    A.quaternion.copy(rA.q).multiply(twS).multiply(qa);
+    B.quaternion.copy(qb).multiply(rB.q);B.position.copy(rB.p).applyQuaternion(qb);   /* B's whole frame turns about the segment axis through A: the far joint stays put exactly */
+  }
+}
 function lowest(filter){
   scene.updateMatrixWorld(true);
   const best={y:1e9,x:0},p=new V();
@@ -3152,7 +3204,7 @@ function renderView(v){
   if(v.restK>0)P=restPose(ex,P,v.restK);
   if(nat)P=naturalize(ex,P,d,t,Tl,v);
   if(nat)P=motionLayer(ex,P,d,t,Tl,v,rep,sh);
-  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);if(nat&&NAT.head)headLead(v,P,Tl);if(nat&&NAT.gaze)gazeFrame(v,P,ex);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
+  applyPose(ex,P,d.u,true);if(nat)balancePass(ex,P,v,Tl);muscleFrame(P);seatFrame();if(nat&&NAT.head)headLead(v,P,Tl);if(nat&&NAT.gaze)gazeFrame(v,P,ex);if(v.dialog||views.length<3)hairFrame(Tl);if(nat&&v.face!==false)faceLayer(v,P,performance.now()/1000);updateProps(ex,P);glow.value=.18+.82*P.effort;regU.value.fromArray(ex.reg.slice(0,4));regU2.value.fromArray(ex.reg.slice(4,8));
   const bar=ex.prop==="bar";rig.visible=bar;mat.visible=!bar;
   const asp=w/h,c=ex.cam,az=v.az*D,el=v.el*D;let widen=Math.max(1,1.62/asp)*(asp<1.4?1.12:1);
   if(v.dialog){if(!ex.box)boundsOf(ex);widen=Math.max(.8,fitDist(ex,c,asp,az,el)/c.d);}
@@ -3236,7 +3288,7 @@ const plateViews=plateEls.map((el,i)=>makeView(el,EX[i]));
 const dlg=$("#focus"),focusView=makeView(fxStage,EX[0]);focusView.dialog=dlg;
 const playerView=makeView(plStage,EX[0]);playerView.dialog=pdlg;playerView.clock=0;playerView.zoom=playerView.homeZoom=.86;playerView.auto=true;
 /* ---- the camera director (routine player) ---- */
-const DIR={work:[[24,16,.86],[0,9,.78],[-42,14,.8],[64,12,.9],[28,38,.84],[-14,11,.74]],dur:7.5,glide:2.2};   /* zooms stay where the whole figure fits */
+const DIR={work:[[24,16,.86],[0,9,.78],[52,14,.8],[88,12,.9],[28,38,.84],[-30,34,.9],[12,11,.74]],dur:7.5,glide:2.2};   /* zooms stay where the whole figure fits; the rear quarter only from above: a low shot from behind puts the seat full-frame in every squat and hinge */
 function dirCut(v,d,to,s){let az=to[0];while(az-v.az>180)az-=360;while(az-v.az<-180)az+=360;d.from=[v.az,v.el,d.zRaw!=null?d.zRaw:v.zoom];d.to=[az,to[1],to[2]];d.t0=s;d.at=s;}
 function director(v,now){
   const b=PL.blocks[PL.i];if(!b)return;const s=now/1000;
@@ -3253,7 +3305,7 @@ function director(v,now){
   const k=Math.min(1,(s-d.t0)/DIR.glide),e=k*k*(3-2*k),age=s-d.at;
   let dAz=0,dZ=0;                                                   /* the drift inside a shot: a few degrees of orbit, a slow push-in */
   if(b.type==="work"){dAz=6*Math.sin(age/DIR.dur*Math.PI);dZ=-.04*Math.min(1,age/DIR.dur);}
-  else if(b.type==="intro"){const q=Math.min(1,age/Math.max(6,Math.min(14,b.dur||10)));dAz=-56*q*q*(3-2*q);dZ=-.04*q;}
+  else if(b.type==="intro"){const q=Math.min(1,age/Math.max(6,Math.min(14,b.dur||10)));dAz=44*q*q*(3-2*q);dZ=-.04*q;}   /* the demo orbits toward the front, not round the back */
   else if(b.type==="rest")dAz=14*Math.sin(age/3);
   v.az=d.from[0]+(d.to[0]-d.from[0])*e+dAz*e;v.el=d.from[1]+(d.to[1]-d.from[1])*e;d.zRaw=clamp(d.from[2]+(d.to[2]-d.from[2])*e+dZ*e,.5,1.7);
   const asp=v.canvas.width/Math.max(1,v.canvas.height),f=clamp((asp-.8)/.6,0,1);v.zoom=1+(d.zRaw-1)*f;   /* a tall stage already fills with the figure: no push-ins there */
@@ -3312,7 +3364,7 @@ function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<
    The clothing meshes are coarse (rings every ~4 cm) and their skin weights jump between neighbouring vertices at the
    crotch and the armpit (pelvis .74 next to pelvis .34), which tears open as dark spikes in a deep hinge. Relaxing the
    weights over the mesh removes the jumps; Loop subdivision halves the ring spacing so a bent knee is a curve. */
-const REFINE={on:true,subdiv:true,relax:2,local:4,knee:6,maxV:2600,crotch:[.07,.15],armpit:[.05,.11],kneeR:[.05,.12]};
+const REFINE={on:true,subdiv:true,relax:2,local:4,knee:6,maxV:2600,crotch:[.07,.15],armpit:[.05,.11],kneeR:[.05,.12],hem:!(typeof window!=="undefined"&&window.__NOHEM)};
 const AGET=["getX","getY","getZ","getW"],ASET=["setX","setY","setZ","setW"];
 function weldMap(pos){const key=new Map(),can=new Int32Array(pos.count);
   for(let i=0;i<pos.count;i++){const k=Math.round(pos.getX(i)*2e4)+","+Math.round(pos.getY(i)*2e4)+","+Math.round(pos.getZ(i)*2e4);let c=key.get(k);if(c==null){c=i;key.set(k,c);}can[i]=c;}
@@ -3376,6 +3428,15 @@ function refineMeshes(){if(!REFINE.on)return;scene.updateMatrixWorld(true);
   const hl=wp("Bip01_L_Thigh"),hr=wp("Bip01_R_Thigh"),cro=hl&&hr?hl.clone().lerp(hr,.5).add(new V(0,-.05,0)):null,arm=[wp("Bip01_L_UpperArm"),wp("Bip01_R_UpperArm")].filter(Boolean).map(p=>p.add(new V(0,-.03,0)));
   const knees=[wp("Bip01_L_Calf"),wp("Bip01_R_Calf")].filter(Boolean);
   const q=new V();
+  /* the glutes and the waist above the hip joint belong to the pelvis: the auto-weights spread thigh influence 10 cm up
+     the waist, which swings the whole seat round with the thigh in a deep squat (a rounded blob behind the pelvis).
+     Thigh weight is removed above the joint line and tapered 5 cm below it, on every garment and on the skin */
+  {const hy=(hl&&hr)?Math.max(hl.y,hr.y):null;
+    if(hy!=null)for(const m of meshes){const g=m.geometry;if(!g.index||!g.attributes.skinIndex)continue;const pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,names=m.skeleton.bones.map(b=>b.name);let pel=names.indexOf("Bip01_Pelvis");if(pel<0)pel=names.indexOf("Bip01");
+      for(let i=0;i<pos.count;i++){q.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);const keep=1-ss(hy-.05,hy+.01,q.y);if(keep>=1)continue;
+        const d=skinDict(si,sw,i);let ch=false,moved=0;for(const [b,w] of d){if(/Thigh/.test(names[b])){d.set(b,w*keep);moved+=w*(1-keep);ch=true;}}
+        if(ch&&moved>0){if(pel>=0)d.set(pel,(d.get(pel)||0)+moved);skinPack(d,si,sw,i);}}
+      si.needsUpdate=sw.needsUpdate=true;}}
   let PANTS=null;   /* the lower garment: a spatial hash of its rest vertices with their weights, for the top's hem */
   for(const m of meshes){const g=m.geometry;if(m.userData.skin||!g.index||!g.attributes.skinIndex)continue;if(!g.boundingBox)g.computeBoundingBox();
     if(g.boundingBox.min.y<.5&&g.boundingBox.max.y>.85){const pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,names=m.skeleton.bones.map(b=>b.name),cell=.03,H=new Map(),key=(x,y,z)=>x+"|"+y+"|"+z;
@@ -3388,7 +3449,7 @@ function refineMeshes(){if(!REFINE.on)return;scene.updateMatrixWorld(true);
        weights of the nearest pants vertex (fading out 7 cm above the pants' top), so the hem curls with the hips in a
        deep hinge instead of sticking out over them as a stiff flap with a gap beneath */
     if(cloth&&!g.boundingBox)g.computeBoundingBox();
-    if(cloth&&g.boundingBox&&g.boundingBox.min.y>.8&&PANTS){const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,top=PANTS.top,names=m.skeleton.bones.map(b=>b.name),pn=PANTS.names;
+    if(cloth&&g.boundingBox&&g.boundingBox.min.y>.8&&PANTS&&REFINE.hem){const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,top=PANTS.top,names=m.skeleton.bones.map(b=>b.name),pn=PANTS.names;
       for(let i=0;i<pos.count;i++){q.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld);const k=1-ss(top-.02,top+.07,q.y);if(k<=0)continue;
         const nb=PANTS.nearest(q);if(!nb)continue;const d=skinDict(si,sw,i,null,1-k);for(const [b,w] of nb){const bi=names.indexOf(pn[b]);if(bi>=0)d.set(bi,(d.get(bi)||0)+w*k);}skinPack(d,si,sw,i);}
       si.needsUpdate=sw.needsUpdate=true;}
@@ -3410,7 +3471,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   model.traverse(o=>{
     if(o.name)bone[o.name]=o;
     if(o.isSkinnedMesh){o.frustumCulled=false;
-      if(A.mats){const d=A.mats[o.material.name];if(!d){o.visible=false;return;}o.material=packMat(d,A);o.castShadow=d.shadow!==false;if(d.body){meshes.push(o);o.userData.skin=!!d.skin;}}
+      if(A.mats){const d=A.mats[o.material.name];if(!d){o.visible=false;return;}o.userData.mat=o.material.name;o.material=packMat(d,A);o.castShadow=d.shadow!==false;if(d.body){meshes.push(o);o.userData.skin=!!d.skin;}}
       else if(/opacity|hair/i.test(o.material.name)){if(mHair){o.material=mHair;o.castShadow=false;}else o.visible=false;}   /* hair and lashes: cut-out alpha, no shadow */
       else{meshes.push(o);o.userData.skin=true;o.castShadow=true;o.material=/head/i.test(o.material.name)?mHead:mBody;}}
   });
@@ -3424,6 +3485,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   SIDES=["L","R"].map(s=>{
     const S={side:s,clav:B(`Bip01 ${s} Clavicle`),ua:B(`Bip01 ${s} UpperArm`),fa:B(`Bip01 ${s} Forearm`),hand:B(`Bip01 ${s} Hand`),
       th:B(`Bip01 ${s} Thigh`),calf:B(`Bip01 ${s} Calf`),foot:B(`Bip01 ${s} Foot`),toe:B(`Bip01 ${s} Toe0`),
+      uaT:bone[`Bip01_${s}_UpperArmTwist`]||null,faT:bone[`Bip01_${s}_ForearmTwist`]||null,thT:bone[`Bip01_${s}_ThighTwist`]||null,calfT:bone[`Bip01_${s}_CalfTwist`]||null,
       f1:B(`Bip01 ${s} Finger1`),f2:B(`Bip01 ${s} Finger2`),f4:B(`Bip01 ${s} Finger4`)};
     S.toeEnd=S.toe.children[0]||S.toe;S.toeTip=new THREE.Object3D();S.toeTip.position.set(.075,0,0);S.toe.add(S.toeTip); /* the GLB has no toe-end bone: a synthetic tip along the toe bone axis */
     S.curl=[1,2,3,4].map(i=>[B(`Bip01 ${s} Finger${i}`),B(`Bip01 ${s} Finger${i}1`),B(`Bip01 ${s} Finger${i}2`)]);
@@ -3436,7 +3498,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   });
   const footW=SIDES[0].foot.getWorldPosition(new V()),toeW=SIDES[0].toe.getWorldPosition(new V()),fz=toeW.z-footW.z;
   if(fz<0)QR0INV.setFromAxisAngle(new V(0,1,0),Math.PI).invert();
-  root.getWorldQuaternion(ROOTQ);
+  root.getWorldQuaternion(ROOTQ);pelvis0=B("Bip01 Pelvis");spine0=B("Bip01 Spine");sp3=B("Bip01 Spine3");sp4=B("Bip01 Spine4");neck1=B("Bip01 Neck1");SPINE_CHAIN=[spine0,sp1,sp2,sp3,sp4];{const y0=root.getWorldPosition(new V()).y,yn=neck.getWorldPosition(new V()).y,y3=sp3.getWorldPosition(new V()).y,y4=sp4.getWorldPosition(new V()).y;CHEST_T=clamp((y0+.689*(yn-y0)-y3)/((y4-y3)||1),0,1);}TWIST.pairs=[];for(const S of SIDES){for(const [a,b,c] of [[S.ua,S.uaT,S.fa],[S.fa,S.faT,S.hand],[S.th,S.thT,S.calf],[S.calf,S.calfT,S.foot]])if(a&&b&&c)TWIST.pairs.push([a,b,c]);}pelvis0.getWorldQuaternion(PELVQ);seatMorph(fz<0?-1:1);
   FOOT_PITCH=Math.atan2(toeW.y-footW.y,Math.abs(fz))/D;
 
   /* region weights for the glow, measured on the rest pose: core, obliques, glutes, thighs | calves, upper body, lower back, inner thigh */
@@ -3451,7 +3513,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
       let bi=0,bw=-1;for(let k=0;k<4;k++){const ww=sw[GET[k]](i);if(ww>bw){bw=ww;bi=si[GET[k]](i);}}
       dom[i]=m.skeleton.bones[bi].name;
       const y=p.y-hipY,z=p.z*fs,x=Math.abs(p.x),front=sm(.01,.06,z),back=sm(-.07,-.015,-z),mid=1-sm(.075,.14,x),dn=dom[i];
-      const trunk=/Spine|Pelvis|Bip01$/.test(dn),thigh=/Thigh/.test(dn),calf=/Calf/.test(dn),upper=/Clavicle|UpperArm|Forearm|Hand|Finger|Neck|Spine2/.test(dn);
+      const trunk=/Spine|Pelvis|Bip01$/.test(dn),thigh=/Thigh/.test(dn),calf=/Calf/.test(dn),upper=/Clavicle|UpperArm|Forearm|Hand|Finger|Neck|Spine[34]/.test(dn);
       if(trunk){
         w[i*4]=sm(-.02,.04,y)*(1-sm(.22,.30,y))*mid*front;
         w[i*4+1]=sm(.0,.07,y)*(1-sm(.26,.34,y))*sm(.07,.125,x)*sm(-.07,-.01,z);
@@ -3501,7 +3563,7 @@ new THREE.GLTFLoader().parse(b64buf(A.glb),"",g=>{
   document.querySelectorAll(".stage").forEach(s=>s.classList.add("ready"));
   ready=true;dirtyAll();
   window.absPlates={renderAll(){views.forEach(v=>{if(!v.dialog||v.dialog.open)renderView(v);});},seek(s){T=s;dirtyAll();},pause(){setPlaying(false);},play(){setPlaying(true);},
-    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK,TOE_DIP};},get endLow(){return endLow;},get endA(){return endA;},gripAt,get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},LIFE,GZ,rotW,get cUp(){return cUp;},get cAnt(){return cAnt;},get cLat(){return cLat;},girdleProbe:(S,ax,a)=>rotW(S.clav,ax,a),GIRDLE,REFINE,relaxWeights,subdivide,LEAN,leanCal,POOL,studioTheme,SKIN_WRAP,pool,get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
+    view(az,el){views.forEach(v=>{v.az=az;v.el=el;v.goal=null;v.sway=false;v.dirty=true;});},snap(i,t,az,el){const v=plateViews[i],T0=T;T=t;v.az=az;v.el=el;v.goal=null;renderView(v);T=T0;v.dirty=true;return v.canvas.toDataURL('image/png');},peak(i){return peakT(EX[i])*EX[i].total;},focusView(az,el){focusView.az=az;focusView.el=el;focusView.goal=null;focusView.dirty=true;},open:openFocus,ready:true,quality(){return {level:qLevel,dpr:DPR_CAP,shadow:keyL.shadow.mapSize.x,frame:+qAvg.toFixed(4)};},_(){return {CLOTH,clothFrame,lowest,meshes,SL,calibrate,get T(){return T;},focusView,GEN0,makeCues,buildBlocks,introLines,RT,VO,newSession,VP,vpSegs,vpActive,vpId,vpUse,R,NAT,FACE,faceBones,talkLevel,naturalize,segCls,easeNat,views,AV,avatarSync,adoptAvatar,get HIPK(){return HIPK;},get CONSTS(){return {LEG0,ARM0,HIPW0,ANKLE_H,TOE_H,FOOT_PITCH,FOOT_SIDE,WRIST_H,HIPK,ARMK,HIPWK,TOE_DIP};},get endLow(){return endLow;},get endA(){return endA;},gripAt,get MUS(){return MUS;},get NAT(){return NAT;},get CS(){return CS;},get HAIR(){return HAIR;},LIFE,GZ,rotW,get cUp(){return cUp;},get cAnt(){return cAnt;},get cLat(){return cLat;},girdleProbe:(S,ax,a)=>rotW(S.clav,ax,a),GIRDLE,REFINE,relaxWeights,subdivide,LEAN,leanCal,POOL,studioTheme,SKIN_WRAP,pool,SEAT,seatMorph,seatFrame,SPINE_K,NECK_K,TWIST,twistPass,chestPos,restMap,aim,limbIK,setWQ,rotW,get ARMK(){return ARMK;},get HIPWK(){return HIPWK;},EX,drive,applyPose,calibrate,meshes,SL,SIDES,bone,rest,scene,lowest,FLOOR_TOP,peakT,gripAt,DB,bandM,updateProps,props};},
     info(){return {tilt:EX.map(e=>+(e.tilt||0).toFixed(1)),ankle:+ANKLE_H.toFixed(3),pitch:+FOOT_PITCH.toFixed(1),legs:[SIDES[0].k1,SIDES[0].k2,SIDES[0].l1,SIDES[0].l2].map(x=>+x.toFixed(3))};}};
 },err=>{if(first)fail("The 3D model could not be read, so the figures are unavailable.");console.error(err);});
 }
